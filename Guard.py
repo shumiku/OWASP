@@ -20,9 +20,12 @@ MODEL_NAME = "openai/gpt-oss-120b"
 # 1. CORS 跨來源設定
 # ==================================
 
+# 正式上線建議設定 ALLOWED_ORIGINS（多個用逗號分隔），例如 https://你的網站網址
+ALLOWED_ORIGINS = [o.strip() for o in os.environ.get("ALLOWED_ORIGINS", "*").split(",") if o.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=ALLOWED_ORIGINS or ["*"],
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -108,14 +111,26 @@ RESET_LIMIT = int(os.environ.get("RESET_LIMIT", "10"))               # 同一個
 RECOVERY_MAX_FAIL = 5
 RECOVERY_LOCK_SECONDS = 600
 RECOVERY_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"                # 去掉容易看錯的 I O 0 1
+LOGIN_IP_LIMIT = int(os.environ.get("LOGIN_IP_LIMIT", "30"))         # 同一個 IP 每 10 分鐘最多登入幾次
+
+# ---- AI 對話的用量限制（LLM10 無限制消耗）----
+CHAT_MAX_CHARS = int(os.environ.get("CHAT_MAX_CHARS", "8000"))       # 單次訊息最多幾個字
+CHAT_PER_10MIN = int(os.environ.get("CHAT_PER_10MIN", "20"))         # 每個帳號每 10 分鐘最多幾次
+CHAT_PER_DAY = int(os.environ.get("CHAT_PER_DAY", "200"))            # 每個帳號每天最多幾次
+CHAT_MAX_TOKENS = int(os.environ.get("CHAT_MAX_TOKENS", "4096"))     # 每次回覆的 token 上限
+CHAT_TIMEOUT = float(os.environ.get("CHAT_TIMEOUT", "60"))           # 呼叫模型的逾時秒數
 
 _RATE = {}
 
 
 def client_ip(request: Request) -> str:
+    # X-Forwarded-For 最左邊的值可以被使用者自己偽造；
+    # 雲端平台的代理會把真正的來源 IP 加在「最右邊」，所以取最後一個。
     fwd = request.headers.get("x-forwarded-for", "")
     if fwd:
-        return fwd.split(",")[0].strip()
+        parts = [p.strip() for p in fwd.split(",") if p.strip()]
+        if parts:
+            return parts[-1]
     return request.client.host if request.client else "unknown"
 
 
@@ -236,7 +251,11 @@ def init_db():
             if not has_admin:
                 # 正式上線請在環境變數設定 ADMIN_USER / ADMIN_PASSWORD
                 admin_user = os.environ.get("ADMIN_USER", "admin")
-                admin_pass = os.environ.get("ADMIN_PASSWORD", "Admin@2026")
+                admin_pass = os.environ.get("ADMIN_PASSWORD", "")
+                if not admin_pass:
+                    # 沒有設定時，產生一組隨機密碼並只印在伺服器日誌裡，不再使用寫死的預設密碼
+                    admin_pass = "A" + secrets.token_urlsafe(12) + "9"
+                    print("【注意】未設定 ADMIN_PASSWORD，已產生隨機的管理者密碼：", admin_pass)
                 conn.execute(
                     text("""
                         INSERT INTO users (username_key, display_name, role, password_hash)
@@ -452,8 +471,9 @@ def register(req: RegisterRequest, request: Request):
 
 
 @app.post("/api/auth/login")
-def login(req: LoginRequest):
+def login(req: LoginRequest, request: Request):
     need_db()
+    rate_limit("login:" + client_ip(request), LOGIN_IP_LIMIT, 600)
 
     key = (req.username or "").strip().lower()
 
@@ -882,6 +902,16 @@ LLM10 無限制消耗（Unbounded Consumption）
 # 11. Groq 雲端 AI 模型（需登入）
 # ==================================
 
+_GROQ = None
+
+
+def groq_client(api_key: str):
+    global _GROQ
+    if _GROQ is None:
+        _GROQ = Groq(api_key=api_key, timeout=CHAT_TIMEOUT)
+    return _GROQ
+
+
 @app.post("/api/chat")
 def chat_with_ai(req: ChatRequest, user=Depends(current_user)):
 
@@ -890,31 +920,48 @@ def chat_with_ai(req: ChatRequest, user=Depends(current_user)):
     if not api_key:
         raise HTTPException(
             status_code=500,
-            detail="尚未設定 LLM_Guard2"
+            detail="AI 服務尚未設定，請聯絡管理者。"
         )
 
-    if not req.message.strip():
+    msg = (req.message or "").strip()
+
+    if not msg:
         raise HTTPException(
             status_code=400,
             detail="請輸入問題"
         )
 
-    try:
-        client = Groq(api_key=api_key)
-
-        response = client.chat.completions.create(
-            model=MODEL_NAME,
-            messages=[
-                {
-                    "role": "system",
-                    "content": SYSTEM_PROMPT
-                },
-                {
-                    "role": "user",
-                    "content": req.message
-                }
-            ]
+    if len(msg) > CHAT_MAX_CHARS:
+        raise HTTPException(
+            status_code=413,
+            detail=f"訊息太長了（最多 {CHAT_MAX_CHARS} 字），請精簡後再送出。"
         )
+
+    # 每個帳號的用量限制：短時間與每天各一道
+    rate_limit("chat10:" + user["user"], CHAT_PER_10MIN, 600)
+    rate_limit("chatday:" + user["user"], CHAT_PER_DAY, 86400)
+
+    try:
+        client = groq_client(api_key)
+
+        messages = [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": msg},
+        ]
+
+        try:
+            response = client.chat.completions.create(
+                model=MODEL_NAME,
+                messages=messages,
+                max_completion_tokens=CHAT_MAX_TOKENS,
+            )
+        except TypeError:
+            # 舊版 groq 套件沒有 max_completion_tokens 參數，改用 max_tokens
+            response = client.chat.completions.create(
+                model=MODEL_NAME,
+                messages=messages,
+                max_tokens=CHAT_MAX_TOKENS,
+            )
 
         ai_reply = response.choices[0].message.content
 
@@ -927,7 +974,8 @@ def chat_with_ai(req: ChatRequest, user=Depends(current_user)):
     except Exception as e:
         print("Groq API Error:", str(e))
 
+        # 詳細錯誤只寫進伺服器日誌，不回傳給使用者（避免洩漏內部資訊）
         raise HTTPException(
             status_code=502,
-            detail=f"雲端模型呼叫失敗：{str(e)}"
+            detail="AI 服務暫時無法使用，請稍後再試。"
         )
