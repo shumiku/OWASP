@@ -105,7 +105,6 @@ def verify_password(pwd: str, stored: str) -> bool:
 DUMMY_HASH = hash_password("dummy-password-for-timing")
 
 # ---- 註冊驗證與復原碼設定（皆可用環境變數調整）----
-REGISTER_CODE = os.environ.get("REGISTER_CODE", "").strip()          # 設定後，註冊時必須輸入這組註冊碼（由老師提供）
 REGISTER_LIMIT = int(os.environ.get("REGISTER_LIMIT", "10"))         # 同一個 IP 每小時最多註冊幾個帳號
 RESET_LIMIT = int(os.environ.get("RESET_LIMIT", "10"))               # 同一個 IP 每小時最多嘗試幾次重設密碼
 RECOVERY_MAX_FAIL = 5
@@ -370,7 +369,7 @@ class PasswordOnlyRequest(BaseModel):
 class LoginRequest(BaseModel):
     username: str
     password: str
-    role: str = "user"
+    role: Optional[str] = None   # 舊版前端會送出；現在由帳號本身決定身分，不再使用
 
 
 class ProgressRequest(BaseModel):
@@ -431,16 +430,14 @@ def health():
 
 @app.get("/api/auth/config")
 def auth_config():
-    return {"status": "success", "register_code_required": bool(REGISTER_CODE)}
+    # 註冊不需要註冊碼；登入時由帳號決定身分（前端不必選擇使用者或管理者）
+    return {"status": "success", "register_code_required": False, "login_any_role": True}
 
 
 @app.post("/api/auth/register")
 def register(req: RegisterRequest, request: Request):
     need_db()
     rate_limit("reg:" + client_ip(request), REGISTER_LIMIT)
-
-    if REGISTER_CODE and not hmac.compare_digest((req.invite or "").strip(), REGISTER_CODE):
-        raise HTTPException(status_code=403, detail="註冊碼不正確，請向老師索取。")
 
     name = check_username(req.username)
     check_password(req.password)
@@ -502,8 +499,8 @@ def login(req: LoginRequest, request: Request):
 
         ok = verify_password(req.password, row["password_hash"] if row else DUMMY_HASH)
 
-        if not row or not ok or row["role"] != req.role:
-            failure = (401, "帳號、密碼或身分不正確。")
+        if not row or not ok:
+            failure = (401, "帳號或密碼不正確。")
 
             if row:
                 locked = conn.execute(
