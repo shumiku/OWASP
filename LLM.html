@@ -9985,7 +9985,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 .rt-board i{font-style:normal;text-align:center;font-weight:900}.rt-board span{font-size:12px;color:var(--muted)}
 .rt-board li.muted{display:block;color:var(--muted);background:none}
 @media (max-width:1200px){.rt-wrap{grid-template-columns:230px minmax(0,1fr)}.rt-side{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.rt-side .panel.un-panel{margin-bottom:0}}
-@media (max-width:820px){.rt-wrap,.rt-side{grid-template-columns:1fr}.rt-log{height:320px}}
+@media (max-width:820px){.rt-wrap,.rt-side{grid-template-columns:minmax(0,1fr)}.rt-log{height:320px}}
 
 /* 提示詞健檢 */
 .au-samples{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px;font-size:13px;color:var(--muted)}
@@ -10101,6 +10101,28 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 .nb-bmi span{display:flex;gap:6px}.nb-bmi .btn{min-height:34px;font-size:12.5px}
 @media (max-width:700px){.nb-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.nb-grid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.al-spin{animation:none}}
+
+/* ===== 手機版修正 ===== */
+.nav-menu .xt-navbtn .nav-text{display:block!important;position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip:auto!important;white-space:normal!important}
+@media (max-width:760px){
+  .sidebar .nav{gap:2px}
+  .sidebar .nav-dd .nav-trigger{padding:0 6px!important;gap:0!important;min-width:34px;justify-content:center}
+  .sidebar .nav-dd .chev{display:none}
+  #riskMenu .nav-trigger .dots{grid-template-columns:repeat(5,4px);gap:2px}
+  #riskMenu .nav-trigger .dots i{width:4px;height:4px}
+  .ao-home{display:none!important}
+  .nav-menu .xt-navgrid button.xt-navbtn{padding:10px 12px}
+}
+@media (max-width:420px){
+  .sidebar .nav>button{flex:1 1 30px;min-width:26px}
+  .sidebar .nav-dd .nav-trigger{min-width:30px;padding:0 4px!important}
+}
+@media (max-width:380px){
+  .sidebar .nav{gap:1px}
+  .sidebar .nav>button{min-width:24px}
+  .sidebar .nav-dd .nav-trigger{min-width:26px;padding:0 3px!important}
+  #lgUser .lg-chip>span[aria-hidden="true"]{display:none}
+}
 
 </style>
 <script id="alMain">
