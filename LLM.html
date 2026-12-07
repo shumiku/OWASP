@@ -66,7 +66,7 @@ body{background:linear-gradient(135deg,#f7f9fd,#edf3fb 55%,#f5f8fc);color:var(--
 .footer-note{color:#8796aa}
 </style>
 
-<script>window.LG_AUTH_ON=true;document.documentElement.setAttribute('data-role','guest');try{var ss=sessionStorage;if(!ss.getItem('llmguard.session')&&ss.getItem('llmguard.entered')!=='1')document.documentElement.classList.add('lp-on')}catch(e){document.documentElement.classList.add('lp-on')}</script>
+<script>window.LG_AUTH_ON=true;document.documentElement.setAttribute('data-role','guest');try{var ss=sessionStorage;if(!ss.getItem('llmguard.session'))document.documentElement.classList.add('lp-on')}catch(e){document.documentElement.classList.add('lp-on')}</script>
 </head>
 <body>
 <div class="lg-login" id="lgLogin" role="dialog" aria-modal="true" aria-labelledby="lgTitle">
@@ -9356,6 +9356,314 @@ function init(){
   skipLink();labelFields();keyboardable();
   if(typeof go==="function"){const _a11yGo=go;go=function(p){_a11yGo(p);sweep();setTimeout(function(){focusPage(p)},30)}}
   try{new MutationObserver(function(ms){for(let i=0;i<ms.length;i++){if(ms[i].addedNodes.length){sweep();break}}}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+
+</script>
+<style id="kbxStyle">
+/* ===== 知識檢索與教育中心 ===== */
+.kbx-hero{background:linear-gradient(120deg,#e6f3ff,#eaeaff 55%,#f1e8ff)!important}
+#knowledge .kbx-gate{display:none}
+#knowledge.kbx-locked .kbx-gate{display:block}
+#knowledge.kbx-locked>:not(.hero):not(.kbx-gate){display:none!important}
+#knowledge .kbx-body>#kbLib{margin-top:16px}
+.kbx-gate{text-align:center;padding:40px 28px!important;margin-top:22px}
+.kbx-lock{width:72px;height:72px;margin:0 auto 12px;border-radius:24px;display:grid;place-items:center;font-size:34px;background:linear-gradient(135deg,#eef0ff,#e3f6ff);box-shadow:inset 0 0 0 1.5px #dfe4ff}
+.kbx-gate h2{margin:0 0 8px;font-size:24px}
+.kbx-gate>p{max-width:560px;margin:0 auto;color:var(--muted);line-height:1.85}
+.kbx-perks{list-style:none;margin:22px auto;padding:0;max-width:760px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:left}
+.kbx-perks li{padding:14px 16px;border-radius:18px;background:#f6f8ff;border:1px solid #eceffd}
+.kbx-perks b{display:block;font-size:14.5px}.kbx-perks span{font-size:13px;color:var(--muted)}
+.kbx-gbtn{justify-content:center}
+.kbx-gbtn .btn{min-width:120px;min-height:44px}
+.kbx-small{margin-top:12px!important;font-size:12.5px}
+
+.kbx-welcome{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:22px;padding:18px 22px;border-radius:26px;background:linear-gradient(120deg,#1f2747,#33408a);color:#fff;box-shadow:0 16px 34px -22px rgba(31,39,71,.8)}
+.kbx-welcome:empty{display:none}
+.kbx-hi{flex:1 1 260px}.kbx-hi b{display:block;font-size:19px}.kbx-hi span{font-size:13.5px;color:#c9d1ff}
+.kbx-stats{display:flex;gap:10px}
+.kbx-stats div{min-width:84px;padding:8px 12px;border-radius:16px;background:rgba(255,255,255,.1);text-align:center}
+.kbx-stats b{display:block;font-size:20px}.kbx-stats span{font-size:11.5px;color:#c9d1ff}
+.kbx-next{background:#fff!important;color:#1f2747!important;min-height:42px}
+.kbx-done{font-weight:800}
+#knowledge .gl-jump{margin-top:16px}
+
+.kbx-search{margin-top:16px}
+.kbx-lead{margin:4px 0 16px}
+.kbx-box{border-radius:22px;border:2px solid #e1e6fb;background:#fff;padding:6px;transition:border-color .2s,box-shadow .2s}
+.kbx-box:focus-within{border-color:#8b97ff;box-shadow:0 0 0 5px rgba(91,109,255,.12)}
+.kbx-box textarea{display:block;width:100%;min-height:64px;resize:vertical;border:0!important;outline:none!important;box-shadow:none!important;background:transparent!important;padding:12px 14px;font:inherit;font-size:16px;line-height:1.7;color:var(--text)}
+.kbx-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 6px 4px;border-top:1px dashed #eceffd}
+.kbx-hint{margin-right:auto;font-size:12px;color:var(--muted);padding-left:8px}
+.kbx-acts .btn{min-height:40px}
+.kbx-row{display:flex;align-items:flex-start;gap:12px;margin-top:14px}
+.kbx-row[hidden]{display:none}
+.kbx-rl{flex:none;width:92px;padding-top:7px;font-size:12.5px;font-weight:800;color:#4b5687}
+.kbx-scope,.kbx-sugs{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.kbx-sc{min-height:34px;padding:5px 12px;border-radius:999px;border:1.5px solid #e3e8fb;background:#fff;font:inherit;font-size:12.5px;font-weight:800;color:#4b5687;cursor:pointer}
+.kbx-sc[style]{border-color:color-mix(in srgb,var(--c) 28%,#fff);color:var(--c)}
+.kbx-sc.on{background:#1f2747;border-color:#1f2747;color:#fff}
+.kbx-sc.on[style]{background:var(--c);border-color:var(--c);color:#fff}
+.kbx-sug{min-height:34px;padding:6px 14px;border-radius:999px;border:0;background:#f1f3ff;font:inherit;font-size:13px;color:#33408a;cursor:pointer;text-align:left}
+.kbx-sug:hover{background:#e4e8ff}
+.kbx-sug.recent{background:#fff;box-shadow:inset 0 0 0 1.5px #e3e8fb;color:#4b5687}
+.kbx-clear{flex:none;border:0;background:none;font:inherit;font-size:12.5px;color:var(--muted);text-decoration:underline;cursor:pointer;min-height:34px}
+.kbx-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px;align-items:start}
+.kbx-res{border-radius:22px;background:#f8f9ff;border:1px solid #eceffd;padding:14px;min-width:0}
+.kbx-res.ai{background:linear-gradient(180deg,#f6f3ff,#f8f9ff)}
+.kbx-rh{font-weight:900;font-size:14px;margin:0 0 10px 4px;color:#1c2350}
+.kbx-res .result{margin:0;max-height:640px;overflow:auto}
+.kbx-res .result.empty{min-height:90px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-size:13.5px;background:#fff;border:1.5px dashed #dfe4f6;border-radius:16px;padding:18px}
+
+.kbx-navlock{margin-left:4px;font-size:11px;opacity:.75}
+#knowledge .gl-wrap{margin-top:16px}
+
+@media (max-width:860px){.kbx-results{grid-template-columns:1fr}.kbx-perks{grid-template-columns:1fr}}
+@media (max-width:600px){.kbx-row{flex-direction:column;gap:6px}.kbx-rl{width:auto;padding-top:0}.kbx-hint{display:none}.kbx-acts .btn{flex:1 1 calc(50% - 8px)}.kbx-welcome{padding:16px}.kbx-stats{width:100%}.kbx-stats div{flex:1;min-width:0}.kbx-next{width:100%}.kbx-gate{padding:28px 16px!important}}
+.kbx-fb{margin:0 0 10px;font-size:13px;color:var(--muted)}
+
+</style>
+<script id="kbxMain">
+/* ===== 知識檢索與教育中心\uFF1A改版\uFF0B需要登入才能進入 ===== */
+(function(){
+"use strict";
+const $=function(i){return document.getElementById(i)};
+const RC={1:"#f2405f",2:"#0fa37f",3:"#e8890c",4:"#8b4ff0",5:"#1b9ae8",6:"#5568f5",7:"#e0388f",8:"#0ea89a",9:"#f25c1f",10:"#e43d8a"};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function ses(){try{return typeof lgSession==="function"?lgSession():null}catch(e){return null}}
+const SUGGEST=["什麼是提示注入\uFF1F要怎麼防\uFF1F","RAG 系統會有哪些資安風險\uFF1F","AI 代理的權限應該怎麼設計\uFF1F","如何避免 AI 洩漏個資\uFF1F","什麼是模型幻覺\uFF1F怎麼降低\uFF1F","怎麼防止 API 被濫用\u3001費用暴增\uFF1F"];
+
+/* ---------- 1. 重新排版 ---------- */
+function build(){
+  const sec=$("knowledge");if(!sec||sec.querySelector(".kbx-body"))return;
+  /* 頁首文字 */
+  const h=sec.querySelector(".hero");
+  if(h){h.classList.add("kbx-hero");
+    const ey=h.querySelector(".eyebrow");if(ey)ey.textContent="KNOWLEDGE CENTER \u00B7 會員專區";
+    const p=h.querySelector("p");if(p)p.textContent="查 OWASP LLM Top 10 知識庫\u3001問 AI 助教\u3001翻術語表\uFF0C再把重點收進自己的筆記\u3002";
+    const tg=h.querySelector(".hero-tag");if(tg)tg.textContent="MEMBERS ONLY";}
+  /* 登入門檻 */
+  const gate=document.createElement("div");gate.className="panel un-panel kbx-gate";gate.id="kbxGate";
+  gate.innerHTML='<div class="kbx-lock" aria-hidden="true">🔒</div><h2>這裡是會員專區</h2><p>知識檢索與教育中心需要登入才能使用\u3002登入後\uFF0C搜尋紀錄\u3001書籤與筆記都會跟著你的帳號走\uFF0C換裝置也看得到\u3002</p>'+
+   '<ul class="kbx-perks"><li><b>🔎 知識庫搜尋</b><span>從十大風險的內容中找出相關段落</span></li><li><b>🤖 AI 資安助教</b><span>用自然語言發問\uFF0C回答附上參考來源</span></li><li><b>📖 術語表</b><span>常見名詞的白話解釋</span></li><li><b>\u2B50 書籤與筆記</b><span>整理自己的學習重點</span></li></ul>'+
+   '<div class="btn-row kbx-gbtn"><button type="button" class="btn primary" data-kbx="login">登入</button><button type="button" class="btn ghost" data-kbx="reg">註冊新帳號</button><button type="button" class="btn ghost" data-kbx="home">回學習首頁</button></div>'+
+   '<p class="kbx-small">還沒有帳號\uFF1F註冊只要帳號和密碼\uFF0C不需要註冊碼\u3002</p>';
+  /* 主內容 */
+  const body=document.createElement("div");body.className="kbx-body";
+  const layout=sec.querySelector(".module-layout"),gl=sec.querySelector(".gl-wrap"),jump=sec.querySelector(".gl-jump");
+  const kq=$("kqPanel");
+  /* 歡迎列 */
+  const wel=document.createElement("div");wel.className="kbx-welcome";wel.id="kbxWelcome";
+  /* 快速跳轉 */
+  if(jump){jump.innerHTML='<button type="button" class="chip" data-gljump="kqPanel">🔎 知識檢索</button><button type="button" class="chip" data-gljump="kbLib">🧭 十大風險速查</button><button type="button" class="chip" data-gljump="glPanel">📖 術語表</button><button type="button" class="chip" data-gljump="ntPanel">\u2B50 書籤與筆記</button>'}
+  /* 檢索面板\uFF1A保留原本的輸入框\u3001下拉選單與結果區\uFF08其他程式會用到這些 id\uFF09 */
+  const ta=$("kqSearchQ"),sel=$("kqSearchRisk"),r1=$("kqSearchResult"),r2=$("knowledgeResult");
+  kq.className="panel un-panel kbx-search";
+  kq.innerHTML="";
+  kq.insertAdjacentHTML("beforeend",'<div class="kb-eyebrow un-eye">SEARCH \u00B7 知識檢索</div><h2 class="un-title">想查什麼\uFF1F</h2><p class="muted kbx-lead">輸入關鍵字或直接用一句話發問\u3002\u300C搜尋知識庫\u300D會從十大風險的內容中找出相關段落\uFF1B\u300C問 AI 助教\u300D會讓 AI 依據知識庫回答並附上來源\u3002</p>');
+  const box=document.createElement("div");box.className="kbx-box";
+  ta.removeAttribute("onkeydown");ta.setAttribute("rows","2");ta.setAttribute("aria-label","關鍵字或問題");
+  ta.setAttribute("placeholder","例如\uFF1A提示注入怎麼防\uFF1F RAG 有什麼風險\uFF1F 或輸入 LLM06");
+  box.appendChild(ta);
+  box.insertAdjacentHTML("beforeend",'<div class="kbx-acts"><span class="kbx-hint">Enter 搜尋知識庫 \u00B7 Shift+Enter 換行</span><button type="button" class="btn ghost" data-kbx="search">🔎 搜尋知識庫</button><button type="button" class="btn primary" data-kbx="ask">🤖 問 AI 助教</button><button type="button" class="btn ghost" data-kbx="both">兩者一起</button></div>');
+  kq.appendChild(box);
+  sel.hidden=true;sel.setAttribute("aria-hidden","true");sel.tabIndex=-1;kq.appendChild(sel);
+  kq.insertAdjacentHTML("beforeend",'<div class="kbx-row"><span class="kbx-rl">搜尋範圍</span><div class="kbx-scope" role="group" aria-label="搜尋範圍"><button type="button" class="kbx-sc on" data-kbxsc="0" aria-pressed="true">全部</button>'+
+    [1,2,3,4,5,6,7,8,9,10].map(function(n){let zh="";try{zh=KB[n-1].zh}catch(e){}return'<button type="button" class="kbx-sc" data-kbxsc="'+n+'" aria-pressed="false" style="--c:'+RC[n]+'" title="'+esc(zh)+'">LLM'+(n<10?"0":"")+n+'</button>'}).join("")+'</div></div>'+
+    '<div class="kbx-row"><span class="kbx-rl">試試這些問題</span><div class="kbx-sugs">'+SUGGEST.map(function(q){return'<button type="button" class="kbx-sug" data-kbxq="'+esc(q)+'">'+esc(q)+'</button>'}).join("")+'</div></div>'+
+    '<div class="kbx-row" id="kbxRecentRow" hidden><span class="kbx-rl">最近搜尋</span><div class="kbx-sugs" id="kbxRecent"></div><button type="button" class="kbx-clear" data-kbx="clear">清除</button></div>');
+  const res=document.createElement("div");res.className="kbx-results";
+  res.innerHTML='<div class="kbx-res"><div class="kbx-rh"><span aria-hidden="true">🔎</span> 知識庫搜尋結果</div></div><div class="kbx-res ai"><div class="kbx-rh"><span aria-hidden="true">🤖</span> AI 助教的回答</div></div>';
+  r1.textContent="輸入問題後按\u300C搜尋知識庫\u300D\uFF0C這裡會列出相關的段落\u3002";r2.textContent="按\u300C問 AI 助教\u300D\uFF0CAI 會依據知識庫回答\uFF0C並附上參考來源\u3002";
+  res.children[0].appendChild(r1);res.children[1].appendChild(r2);
+  kq.appendChild(res);
+  /* 重新組合\uFF1A頁首 \u2192 門檻 \u2192 主內容 */
+  if(h)h.after(gate);else sec.prepend(gate);
+  gate.after(body);
+  body.appendChild(wel);if(jump)body.appendChild(jump);body.appendChild(kq);if(gl)body.appendChild(gl);
+  if(layout&&layout.parentNode)layout.remove();
+}
+/* 把原本的\u300C十大風險速查\u300D移進主內容\uFF08放在術語表前面\uFF09 */
+function placeLib(){
+  const lib=document.getElementById("kbLib"),body=document.querySelector("#knowledge .kbx-body");
+  if(!lib||!body||lib.parentNode===body)return;
+  const gl=body.querySelector(".gl-wrap");if(gl)body.insertBefore(lib,gl);else body.appendChild(lib);
+}
+/* 訪客提示列\uFF1A知識檢索已改成需要登入\uFF0C文字跟著更新 */
+function fixGuestBar(){
+  const sp=document.querySelector("#lgGuestBar span");if(!sp||sp.dataset.kbx)return;sp.dataset.kbx="1";
+  sp.innerHTML="👋 你目前是<b>訪客</b>\uFF1A可以閱讀十大風險的內容\u3001操作模擬與實驗\u3002<b>登入後</b>才能進入知識檢索與教育中心\u3001使用 AI 助教\u3001儲存學習進度\u3001做筆記與書籤\u3002";
+}
+function renderWelcome(){
+  const w=$("kbxWelcome");if(!w)return;const s=ses();if(!s){w.innerHTML="";return}
+  let pct=0,nx=null,bm=0,nt=0;
+  try{pct=eduStats().pct}catch(e){}try{nx=eduNext()}catch(e){}
+  try{bm=Object.keys(ntData.bm||{}).length;nt=Object.keys(ntData.notes||{}).length}catch(e){}
+  w.innerHTML='<div class="kbx-hi"><b>嗨\uFF0C'+esc(s.name||s.user)+' 👋</b><span>今天想查什麼\uFF1F下面可以搜尋\u3001發問\uFF0C或回到上次學到的地方\u3002</span></div>'+
+   '<div class="kbx-stats"><div><b>'+pct+'%</b><span>整體學習進度</span></div><div><b>'+bm+'</b><span>個書籤</span></div><div><b>'+nt+'</b><span>則筆記</span></div></div>'+
+   (nx?'<button type="button" class="btn primary kbx-next" data-xtgo="'+esc(nx.p)+'">'+esc(nx.t)+' \u2192</button>':'<span class="kbx-done">🎉 全部單元都完成了</span>');
+}
+/* ---------- 2. 最近搜尋\uFF08存在這台裝置\uFF0C依帳號分開\uFF09 ---------- */
+function rKey(){const s=ses();return"kbx.recent."+(s?s.user:"_")}
+function rGet(){try{return JSON.parse(localStorage.getItem(rKey())||"[]")}catch(e){return[]}}
+function rAdd(q){q=String(q||"").trim();if(!q||!ses())return;let a=rGet().filter(function(x){return x!==q});a.unshift(q);a=a.slice(0,6);try{localStorage.setItem(rKey(),JSON.stringify(a))}catch(e){}renderRecent()}
+function renderRecent(){const row=$("kbxRecentRow"),box=$("kbxRecent");if(!row||!box)return;const a=rGet();row.hidden=!a.length;box.innerHTML=a.map(function(q){return'<button type="button" class="kbx-sug recent" data-kbxq="'+esc(q)+'">\u21BA '+esc(q)+'</button>'}).join("")}
+function setScope(n){const sel=$("kqSearchRisk");if(sel)sel.value=String(n);document.querySelectorAll("#knowledge [data-kbxsc]").forEach(function(b){const on=+b.dataset.kbxsc===+n;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)})}
+function q(){const t=$("kqSearchQ");return t?t.value.trim():""}
+/* 記錄搜尋\uFF1A包住原本的搜尋函式 */
+if(typeof kqSearch==="function"){const _s=kqSearch;kqSearch=function(){rAdd(q());const r=_s.apply(this,arguments);try{fallback()}catch(e){}return r}}
+/* 用一句話發問時\uFF0C關鍵字比對常常找不到\uFF1B改用語意較寬的檢索\uFF0C列出最相關的段落 */
+function fallback(){
+  const box=$("kqSearchResult"),text=q();if(!box||!text)return;
+  const st=box.querySelector(".status");if(!st||st.textContent.indexOf("沒有結果")<0)return;
+  if(typeof kqRetrieve!=="function"||typeof kqSrcHtml!=="function")return;
+  const scope=+($("kqSearchRisk")||{}).value||0;
+  let src=kqRetrieve(text,8);if(scope)src=src.filter(function(r){return r.k&&r.k.n===scope});src=src.slice(0,5);
+  if(!src.length)return;
+  showResult("kqSearchResult",'<div class="result-head"><span class="status safe">相關段落</span><span>'+esc(text)+'</span></div><div class="result-body"><p class="kbx-fb">沒有找到完全符合的關鍵字\uFF0C以下是內容最相關的 '+src.length+' 段\uFF1A</p>'+kqSrcHtml(src).replace(/📚[^<]*/,"📚 最相關的段落")+'</div>');
+}
+if(typeof askKnowledge==="function"){const _a=askKnowledge;askKnowledge=function(){rAdd(q());return _a.apply(this,arguments)}}
+
+/* ---------- 3. 登入門檻 ---------- */
+function gate(){
+  const sec=$("knowledge");if(!sec)return;
+  const locked=!ses();
+  sec.classList.toggle("kbx-locked",locked);
+  const nb=document.querySelector('.nav button[data-page="knowledge"]');
+  if(nb){let l=nb.querySelector(".kbx-navlock");if(locked&&!l){nb.insertAdjacentHTML("beforeend",'<span class="kbx-navlock" title="需要登入" aria-label="需要登入">🔒</span>')}else if(!locked&&l)l.remove()}
+  placeLib();fixGuestBar();
+  if(!locked){renderWelcome();renderRecent()}
+}
+function openLogin(reg){
+  if(typeof lgOpen!=="function")return;
+  lgOpen("登入後才能使用知識檢索與教育中心",reg?"reg":undefined);
+  if(!reg&&typeof lgSetMode==="function")try{lgSetMode("login")}catch(e){}
+}
+
+/* ---------- 4. 事件 ---------- */
+document.addEventListener("click",function(e){
+  const c=function(s){return e.target&&e.target.closest?e.target.closest(s):null};let x;
+  if((x=c("[data-kbx]"))){const a=x.dataset.kbx;
+    if(a==="login")openLogin(false);else if(a==="reg")openLogin(true);else if(a==="home")go("home");
+    else if(a==="search")kqSearch();else if(a==="ask")askKnowledge();else if(a==="both")kqBoth();
+    else if(a==="clear"){try{localStorage.removeItem(rKey())}catch(err){}renderRecent()}
+    return}
+  if((x=c("[data-kbxsc]"))){setScope(+x.dataset.kbxsc);if(q())kqSearch();return}
+  if((x=c("[data-kbxq]"))){const t=$("kqSearchQ");t.value=x.dataset.kbxq;setScope(0);kqBoth();return}
+});
+document.addEventListener("keydown",function(e){
+  if(e.target&&e.target.id==="kqSearchQ"&&e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();kqSearch()}
+});
+
+/* ---------- 5. 初始化 ---------- */
+function init(){
+  build();gate();setTimeout(gate,800);
+  const _g=go;go=function(p){if(p==="knowledge")gate();_g(p)};
+  if(typeof lgApply==="function"){const _ap=lgApply;lgApply=function(){const r=_ap.apply(this,arguments);gate();return r}}
+  if(typeof lgGuest==="function"){const _gu=lgGuest;lgGuest=function(){const r=_gu.apply(this,arguments);gate();return r}}
+  /* 書籤\u3001筆記載入完成後更新歡迎列的數字 */
+  if(typeof ntRender==="function"){const _nr=ntRender;ntRender=function(){const r=_nr.apply(this,arguments);try{renderWelcome()}catch(e){}return r}}
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+
+</script>
+<style id="aoStyle">
+/* ===== 一定要登入\FF1B 回到網站首頁按鈕 ===== */
+.lp-link[data-lpguest],.lg-guest,#lgGuestBar{display:none!important}
+.ao-home{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 16px;margin-right:10px;border-radius:999px;border:1.5px solid #e3e8fb;background:#fff;color:#33408a;font:inherit;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 6px 16px -12px rgba(41,52,130,.5);white-space:nowrap}
+.ao-home:hover{background:#f4f6ff;border-color:#c9d0ff}
+.ao-home>span:first-child{font-size:17px;line-height:1}
+.ao-who{align-self:center;margin-right:8px;font-size:13px;font-weight:700;color:#4b5687;white-space:nowrap}
+@media (max-width:760px){.ao-home{width:44px;padding:0;justify-content:center;margin-right:6px}.ao-home .ao-t{display:none}.ao-who{display:none}}
+.lp-authed #landing [data-lplogin],.lp-authed #landing [data-lpadmin]{display:none!important}
+
+</style>
+<script id="aoMain">
+/* ===== 一定要登入或註冊才能使用\uFF1B登入後可以回到網站首頁\uFF08一開始的畫面\uFF09 ===== */
+(function(){
+"use strict";
+const root=document.documentElement;
+function ses(){try{return typeof lgSession==="function"?lgSession():null}catch(e){return null}}
+
+/* 1. 拿掉所有\u300C訪客體驗\u300D入口\uFF0C常見問題的說明一起改 */
+function stripGuest(){
+  document.querySelectorAll("[data-lpguest],[data-lgguest],#lgGuestBar").forEach(function(el){el.remove()});
+  document.querySelectorAll("#lpFaq details").forEach(function(d){
+    const sm=d.querySelector("summary");if(!sm||sm.textContent.indexOf("不註冊")<0)return;
+    sm.textContent="一定要註冊才能使用嗎\uFF1F";
+    const p=d.querySelector("p");if(p)p.textContent="是的\uFF0C所有學習內容都需要登入後才能使用\u3002註冊只要帳號和密碼\uFF0C不需要註冊碼\uFF0C也不用填 Email\u3002登入後\uFF0C學習進度\u3001筆記與書籤都會存在你的帳號\uFF0C換裝置也能接著學\u3002";
+  });
+}
+/* 2. 沒登入就一律停在首頁畫面 */
+function showLanding(){root.classList.add("lp-on");try{sessionStorage.removeItem("llmguard.entered")}catch(e){}}
+function enterApp(){
+  root.classList.remove("lp-on");root.classList.remove("lp-authed");
+  try{sessionStorage.setItem("llmguard.entered","1")}catch(e){}
+  window.scrollTo(0,0);if(typeof go==="function")go("home");
+}
+/* 3. 已登入時回到首頁畫面\uFF1A按鈕文字改成\u300C回到學習\u300D */
+function backToLanding(){
+  if(!ses())return showLanding();
+  root.classList.add("lp-on","lp-authed");root.classList.remove("lg-open");
+  const lp=document.getElementById("landing");if(lp)lp.removeAttribute("inert");
+  try{const m=document.querySelector(".lg-user.open,.lg-user");if(m)m.classList.remove("open")}catch(e){}
+  markLanding();window.scrollTo(0,0);
+  const t=document.getElementById("landing");if(t){t.setAttribute("tabindex","-1");try{t.focus({preventScroll:true})}catch(e){}}
+}
+function markLanding(){
+  const s=ses();
+  document.querySelectorAll("#landing [data-lpstart]").forEach(function(b){
+    if(!b.dataset.aoTxt)b.dataset.aoTxt=b.innerHTML;
+    b.innerHTML=s?"回到學習 \u2192":b.dataset.aoTxt;
+  });
+  let tag=document.getElementById("aoWho");
+  if(s){
+    if(!tag){const act=document.querySelector("#landing .lp-top-act");if(act){act.insertAdjacentHTML("afterbegin",'<span class="ao-who" id="aoWho"></span>');tag=document.getElementById("aoWho")}}
+    if(tag)tag.textContent="已登入\uFF1A"+(s.name||s.user);
+  }else if(tag)tag.remove();
+}
+/* 4. 頂端加上\u300C網站首頁\u300D按鈕\uFF0C使用者選單裡也加一個 */
+function addBackBtn(){
+  const s=ses();
+  const sb=document.querySelector(".sidebar");if(!sb)return;
+  let b=document.getElementById("aoHomeBtn");
+  if(!s){if(b)b.remove();return}
+  if(!b){
+    const user=document.getElementById("lgUser");
+    b=document.createElement("button");b.type="button";b.id="aoHomeBtn";b.className="ao-home";b.setAttribute("data-aoback","1");
+    b.setAttribute("aria-label","回到網站首頁");b.title="回到網站首頁\uFF08一開始的畫面\uFF09";
+    b.innerHTML='<span aria-hidden="true">\u2302</span><span class="ao-t">網站首頁</span>';
+    if(user)sb.insertBefore(b,user);else sb.appendChild(b);
+  }
+  const menu=document.querySelector("#lgUser .lg-menu");
+  if(menu&&!menu.querySelector("[data-aoback]")){const out=menu.querySelector(".out");const mb=document.createElement("button");mb.type="button";mb.setAttribute("data-aoback","1");mb.textContent="\u2302 回到網站首頁";if(out)menu.insertBefore(mb,out);else menu.appendChild(mb)}
+}
+
+/* 5. 點擊\uFF1A在首頁畫面且已登入時\uFF0C\u300C開始使用\uFF0F登入\u300D都直接回到學習 */
+document.addEventListener("click",function(e){
+  const t=e.target&&e.target.closest?e.target:null;if(!t)return;
+  if(t.closest("[data-aoback]")){e.preventDefault();backToLanding();return}
+  if(root.classList.contains("lp-on")&&ses()&&t.closest("#landing [data-lpstart],#landing [data-lplogin],#landing [data-lpadmin]")){
+    e.preventDefault();e.stopImmediatePropagation();enterApp();return}
+  if(!ses()&&t.closest("[data-lpguest],[data-lgguest]")){e.preventDefault();e.stopImmediatePropagation();if(typeof lgOpen==="function")lgOpen("請先登入或註冊才能使用")}
+},true);
+
+/* 6. 包住原本的函式 */
+function init(){
+  stripGuest();
+  if(!ses())showLanding();
+  /* 沒有登入\uFF08或登入過期\uFF09時\uFF1A不進入訪客模式\uFF0C回到首頁畫面 */
+  if(typeof lgGuest==="function"){const _g=lgGuest;lgGuest=function(){const r=_g.apply(this,arguments);stripGuest();showLanding();addBackBtn();markLanding();return r}}
+  if(typeof lpEnterGuest==="function"){lpEnterGuest=function(){if(ses())enterApp();else if(typeof lgOpen==="function")lgOpen("請先登入或註冊才能使用")}}
+  if(typeof lgGuestBar==="function"){lgGuestBar=function(){}}
+  /* 登入成功\uFF1A進入網站並加上\u300C網站首頁\u300D按鈕 */
+  if(typeof lgApply==="function"){const _a=lgApply;lgApply=function(){const r=_a.apply(this,arguments);root.classList.remove("lp-authed");try{sessionStorage.setItem("llmguard.entered","1")}catch(e){}addBackBtn();markLanding();return r}}
+  if(typeof lgChip==="function"){const _c=lgChip;lgChip=function(){const r=_c.apply(this,arguments);addBackBtn();return r}}
+  /* 沒登入時\uFF0C任何換頁都擋下來 */
+  if(typeof go==="function"){const _go=go;go=function(p){if(!ses()){showLanding();return}_go(p)}}
+  addBackBtn();markLanding();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
