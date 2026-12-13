@@ -10938,8 +10938,8 @@ function addMenu(){
 const TOUR=[
  {sel:null,t:"歡迎來到 LLM 資安學堂 👋",p:"網站分成幾個區域\uFF0C花 30 秒帶你看一下每個區域可以做什麼\u3002"},
  {sel:"#riskMenu",t:"十大風險模組\uFF1A主要課程",p:"10 個風險\uFF0C每個都分成三步\uFF1A<b>認識風險</b>\uFF08重點卡\u3001動畫\u3001說明\uFF09\u2192 <b>情境實作</b> \u2192 <b>動手做實驗</b>\u3002"},
+ {sel:"#resMenu",t:"學習資源",p:"真實事件時間軸\u3001風險關聯圖\u3001綜合情境\u3001防禦速查表\uFF0C還有你的筆記\uFF0C都在這裡\u3002"},
  {sel:"#labMenu",t:"AI 攻防實驗室",p:"用<b>真的 AI 模型</b>練習\uFF1A紅隊闖關\u3001提示詞健檢\u3001有防護與沒防護的對照\u3001AI 對戰\u3002"},
- {sel:"#resMenu",t:"學習資源",p:"真實事件時間軸\u3001綜合情境\u3001風險關聯圖\u3001防禦速查表\uFF0C還有你的筆記\uFF0C都在這裡\u3002"},
  {sel:'.sidebar .nav>button[data-page="knowledge"]',t:"知識檢索與教育",p:"不懂的地方可以搜尋知識庫\uFF0C或直接問 AI 助教\uFF0C回答會附上來源\u3002"},
  {sel:"#lgUser",t:"你的帳號",p:"我的筆記\u3001帳號設定\u3001回到網站首頁都在這裡\u3002想再看一次導覽\uFF0C也可以從這裡打開\u3002"},
  {sel:null,t:"準備好了\uFF01",p:"建議從 <b>LLM 入門</b>開始\uFF0C先弄懂 token\u3001溫度\u3001RAG 這些基本概念\uFF0C再進入十大風險\u3002",end:true}
@@ -11016,6 +11016,58 @@ function init(){
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 window.LPX={tourOpen:tourOpen};
+})();
+
+</script>
+<style id="ordStyle">
+</style>
+<script id="ordMain">
+/* ===== 版面順序整理\uFF1A依照學習的先後順序排列 ===== */
+(function(){
+"use strict";
+const $=function(i){return document.getElementById(i)};
+function place(parent,nodes){nodes.filter(Boolean).forEach(function(n){if(n.parentNode===parent)parent.appendChild(n)})}
+/* 上方選單\uFF1A首頁 \u2192 入門 \u2192 十大風險 \u2192 學習資源 \u2192 AI 攻防實驗室 \u2192 知識檢索 \u2192 管理員中心 */
+function navOrder(){
+  const nav=document.querySelector(".sidebar .nav");if(!nav)return;
+  const b=function(p){return nav.querySelector(':scope>button[data-page="'+p+'"]')};
+  const rest=[].slice.call(nav.children).filter(function(c){return[b("home"),b("learn"),$("riskMenu"),$("resMenu"),$("labMenu"),b("knowledge"),b("admin")].indexOf(c)<0});
+  place(nav,[b("home"),b("learn"),$("riskMenu"),$("resMenu"),$("labMenu"),b("knowledge"),b("admin")].concat(rest));
+}
+/* 學習資源選單\uFF1A先看案例與關聯\uFF0C再看整合情境與防禦\uFF0C最後是筆記和專題介紹 */
+function resOrder(){
+  const g=document.querySelector("#resMenu .xt-navgrid");if(!g)return;
+  const q=function(p){return g.querySelector('[data-page="'+p+'"]')};
+  place(g,[q("cases"),q("riskmap"),q("chain"),q("defense"),q("notes"),q("about")]);
+}
+/* 學習首頁\uFF1A開始方式 \u2192 學習方法 \u2192 進度 \u2192 十大風險 \u2192 學完之後 */
+function homeOrder(){
+  const h=$("home");if(!h)return;
+  const heads=[].slice.call(h.querySelectorAll(":scope>.hm-head"));
+  const pathHead=heads.filter(function(x){return/三步驟/.test(x.textContent)})[0],howHead=heads.filter(function(x){return/怎麼學/.test(x.textContent)})[0];
+  const q=function(s){return h.querySelector(":scope>"+s)};
+  const keep=[q(".hero"),pathHead,q(".hm-path"),howHead,q(".hm-feats"),$("eduProg"),q(".section-head"),$("riskCards"),q(".xt-home")];
+  const rest=[].slice.call(h.children).filter(function(c){return keep.indexOf(c)<0});
+  place(h,keep.concat(rest));
+}
+/* 風險頁\u300C認識風險\u300D\uFF1A重點卡 \u2192 流程動畫 \u2192 詳細內容 \u2192 真實案例 \u2192 筆記 \u2192 資料來源 */
+function kbOrder(n){
+  const kb=$("kb"+n);if(!kb)return;
+  const q=function(s){return kb.querySelector(":scope>"+s)};
+  const panes=[].slice.call(kb.querySelectorAll(":scope>.kb-pane"));
+  const keep=[q(".kb-head"),q(".lp-key"),q(".af-box"),q(".kb-tabs")].concat(panes,[q(".xt-rcases"),q(".nt-box"),q(".kb-foot")]);
+  const rest=[].slice.call(kb.children).filter(function(c){return keep.indexOf(c)<0});
+  /* 其他沒列到的元素維持在詳細內容之後\u3001案例之前 */
+  const head=keep.slice(0,4+panes.length),tail=keep.slice(4+panes.length);
+  place(kb,head.concat(rest,tail));
+}
+function all(){try{navOrder();resOrder();homeOrder();for(let n=1;n<=10;n++)kbOrder(n)}catch(e){}}
+function init(){
+  all();setTimeout(all,1200);
+  if(typeof go==="function"){const _g=go;go=function(p){_g(p);if(p==="home")homeOrder();const m=/^risk(\d+)$/.exec(p);if(m)kbOrder(+m[1])}}
+  if(typeof lgChip==="function"){const _c=lgChip;lgChip=function(){const r=_c.apply(this,arguments);navOrder();return r}}
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
 
 </script>
