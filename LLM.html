@@ -8453,7 +8453,7 @@ if(typeof lgSetMode==="function")try{lgSetMode(lgMode||"login")}catch(e){}
 
 </script>
 <style id="xtStyle">
-/* ===== 專題延伸\FF1A 專題介紹\3001 真實事件\3001 綜合情境\3001 攻擊流程動畫 ===== */
+/* ===== 專題延伸\FF1A 網站介紹\3001 真實事件\3001 綜合情境\3001 攻擊流程動畫 ===== */
 .xt-navwrap{margin-top:16px;padding-top:14px;border-top:1.5px dashed #e3e8fb}
 .xt-navgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .nav-menu .xt-navgrid button.xt-navbtn{height:auto;width:auto;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;row-gap:2px;align-items:center;padding:12px 14px;border-radius:20px;text-align:left;white-space:normal;background:#f6f8ff;color:#1c2350;border:1.5px solid #eef1fd;font-weight:800;font-size:14px;box-shadow:none;margin:0}
@@ -8886,7 +8886,7 @@ return {PROJECT_INFO,CASES,FLOWS,CHAIN};
 
 </script>
 <script id="xtMain">
-/* ===== 專題延伸\uFF1A專題介紹\u3001真實事件時間軸\u3001綜合情境\u3001攻擊流程動畫 ===== */
+/* ===== 專題延伸\uFF1A網站介紹\u3001真實事件時間軸\u3001綜合情境\u3001攻擊流程動畫 ===== */
 (function(){
 "use strict";
 const DATA=window.XT_DATA;if(!DATA)return;
@@ -8899,7 +8899,7 @@ function kbName(n){try{const k=KB.find(function(x){return x.n===n});if(k)return 
 function mainEl(){const h=document.getElementById("home");return h&&h.parentNode}
 
 /* ============ 1. 導覽\uFF1A在十大風險選單下方加入\u300C專題延伸\u300D ============ */
-const EXTRA_NAV=[["about","\u24D8","專題介紹","網站目的\u3001架構與資安設計"],["cases","\u25F7","真實事件時間軸","17 起真實事件與研究"],["chain","\u26D3","綜合情境\uFF1A攻擊鏈","多個風險串在一起會怎樣"]];
+const EXTRA_NAV=[["about","\u24D8","網站介紹","網站目的\u3001架構與資安設計"],["cases","\u25F7","真實事件時間軸","17 起真實事件與研究"],["chain","\u26D3","綜合情境\uFF1A攻擊鏈","多個風險串在一起會怎樣"]];
 function addNav(){
   const menu=document.querySelector("#riskMenu .nav-menu");if(!menu||menu.querySelector(".xt-navgrid"))return;
   const box=document.createElement("div");box.className="xt-navwrap";
@@ -8918,7 +8918,7 @@ function addHomeCards(){
   s.innerHTML='<div class="hm-head xt-home-head"><h2>學完十大風險之後</h2><span>把知識串起來\uFF0C看看真實世界發生過什麼</span></div><div class="xt-home-grid">'+
    [["cases","\u25F7","真實事件時間軸","從 2016 年的 Tay 到 2025 年的 EchoLeak\uFF0C看 LLM 風險怎麼在真實世界發生\u3002"],
     ["chain","\u26D3","綜合情境\uFF1A攻擊鏈","一個 AI 客服\u3001四個風險串成一條攻擊鏈\u3002開關防禦\uFF0C看攻擊在哪裡被擋下\u3002"],
-    ["about","\u24D8","專題介紹","這個網站為什麼做\u3001怎麼做\uFF0C以及網站本身用了哪些資安設計\u3002"]].map(function(c){
+    ["about","\u24D8","網站介紹","這個網站為什麼做\u3001怎麼做\uFF0C以及網站本身用了哪些資安設計\u3002"]].map(function(c){
      return'<button type="button" class="xt-hcard" data-xtgo="'+c[0]+'"><span class="xt-hico" aria-hidden="true">'+c[1]+'</span><b>'+c[2]+'</b><small>'+c[3]+'</small><em>前往 \u2192</em></button>'}).join("")+'</div>';
   const after=home.querySelector(".hm-path");
   if(after&&after.parentNode)after.parentNode.insertBefore(s,after.nextSibling);else home.appendChild(s);
@@ -8935,7 +8935,7 @@ function makePage(id){
   return sec;
 }
 
-/* ============ 4. 專題介紹 ============ */
+/* ============ 4. 網站介紹 ============ */
 function buildAbout(){
   const sec=makePage("about");if(!sec)return;
   const I=DATA.PROJECT_INFO;
@@ -8943,7 +8943,7 @@ function buildAbout(){
   const nCase=DATA.CASES.length;
   const lpN=function(id,d){const e=document.getElementById(id);return e&&/\d/.test(e.textContent)?e.textContent.trim():d};
   const nTerm=lpN("lpN2","30+"),nLab=lpN("lpN3","30");
-  sec.innerHTML=hero("PROJECT OVERVIEW \u00B7 專題介紹",esc(I.title)+" <span class=\"xt-sub\">"+esc(I.subtitle)+"</span>","用\u300C看得懂\u3001做得到\u300D的方式學 LLM 資安\uFF1A從原理\u3001互動模擬\u3001真實事件到整合情境\uFF0C一個網站學完 OWASP LLM Top 10\u3002","ABOUT THIS PROJECT")+
+  sec.innerHTML=hero("SITE OVERVIEW \u00B7 網站介紹",esc(I.title)+" <span class=\"xt-sub\">"+esc(I.subtitle)+"</span>","用\u300C看得懂\u3001做得到\u300D的方式學 LLM 資安\uFF1A從原理\u3001互動模擬\u3001真實事件到整合情境\uFF0C一個網站學完 OWASP LLM Top 10\u3002","ABOUT THIS PROJECT")+
   (meta.length?'<div class="xt-meta">'+meta.map(function(m){return'<div><small>'+m[0]+'</small><b>'+esc(m[1])+'</b></div>'}).join("")+'</div>':"")+
   '<div class="panel un-panel xt-panel"><div class="kb-eyebrow un-eye">WHY \u00B7 專題動機與目標</div><h2 class="un-title">為什麼要做這個網站\uFF1F</h2>'+
    '<div class="xt-three">'+
@@ -10179,7 +10179,7 @@ function busy(btn,on,txt){if(!btn)return;if(on){btn.dataset.t=btn.innerHTML;btn.
 
 /* ============ 1. 上方導覽\uFF1A兩個新的下拉選單 ============ */
 const LAB_ITEMS=[["rt","🎯","紅隊闖關","真的 AI 守門員\uFF0C5 關"],["audit","🩺","提示詞健檢","依 OWASP 檢查你的提示"],["compare","\u2696","有防護 vs 沒防護","同一句話\uFF0C兩種結果"],["battle","\u2694","AI 對戰","AI 攻擊者 vs AI 防守者"]];
-const RES_ITEMS=[["about","\u24D8","專題介紹","網站目的\u3001架構與資安設計"],["cases","\u25F7","真實事件時間軸","17 起真實事件與研究"],["chain","\u26D3","綜合情境\uFF1A攻擊鏈","多個風險串在一起會怎樣"],["notes","📒","我的筆記","所有筆記與書籤一次看"]];
+const RES_ITEMS=[["about","\u24D8","網站介紹","網站目的\u3001架構與資安設計"],["cases","\u25F7","真實事件時間軸","17 起真實事件與研究"],["chain","\u26D3","綜合情境\uFF1A攻擊鏈","多個風險串在一起會怎樣"],["notes","📒","我的筆記","所有筆記與書籤一次看"]];
 function ddHtml(id,ic,label,sub,items){
   return'<div class="nav-dd al-dd" id="'+id+'"><div class="nav-trigger" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false"><span class="al-ddic" aria-hidden="true">'+ic+'</span><span class="trg-text">'+label+'</span><span class="chev" aria-hidden="true">\u25BE</span></div>'+
   '<div class="nav-menu"><div class="nav-label"><b>'+label+'</b>'+sub+'</div><div class="xt-navgrid al-grid c'+items.length+'">'+
@@ -10511,7 +10511,7 @@ document.addEventListener("input",function(e){
 /* ============ 8. 初始化 ============ */
 function init(){
   addNav();buildRT();buildAudit();buildCompare();buildBattle();buildNotes();patchOldLists();nbRender();
-  /* 專題介紹頁\uFF1A補上新功能 */
+  /* 網站介紹頁\uFF1A補上新功能 */
   const ul=document.querySelector("#about .xt-feat");if(ul&&!ul.querySelector(".al-li"))ul.insertAdjacentHTML("beforeend",'<li class="al-li"><b>AI 攻防實驗室</b>\uFF1A用真的模型做紅隊闖關\u3001提示詞健檢\u3001有防護與沒防護的對照\uFF0C以及 AI 攻擊者對 AI 防守者的自動對戰</li>');
   const _go=go;go=function(p){if(p!=="battle"&&BT.running)BT.stop=true;_go(p);if(p==="rt")rtLoad();if(p==="notes"){patchOldLists();nbRender()}};
   if(typeof lgChip==="function"){const _c=lgChip;lgChip=function(){const r=_c.apply(this,arguments);addMenuNotes();return r}}
@@ -11051,7 +11051,7 @@ function navOrder(){
   const rest=[].slice.call(nav.children).filter(function(c){return[b("home"),b("learn"),$("riskMenu"),$("resMenu"),$("labMenu"),b("knowledge"),b("admin")].indexOf(c)<0});
   place(nav,[b("home"),b("learn"),$("riskMenu"),$("resMenu"),$("labMenu"),b("knowledge"),b("admin")].concat(rest));
 }
-/* 學習資源選單\uFF1A先看案例與關聯\uFF0C再看整合情境與防禦\uFF0C最後是筆記和專題介紹 */
+/* 學習資源選單\uFF1A先看案例與關聯\uFF0C再看整合情境與防禦\uFF0C最後是筆記和網站介紹 */
 function resOrder(){
   const g=document.querySelector("#resMenu .xt-navgrid");if(!g)return;
   const q=function(p){return g.querySelector('[data-page="'+p+'"]')};
