@@ -11220,5 +11220,41 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 })();
 
 </script>
+<script id="loMain">
+/* ===== 登出加速 =====
+   原本登出會依序等三次後端回應\uFF08存進度 \u2192 存筆記 \u2192 登出\uFF09\uFF0C每次最多等 60 秒\uFF1B
+   Render 免費主機閒置後會休眠\uFF0C喚醒要 30\uFF5E60 秒\uFF0C所以按登出常常要等很久\u3002
+   現在改成\uFF1A只在有\u300C還沒存的變更\u300D時才送出儲存\uFF0C三個請求同時送出\uFF08keepalive\uFF0C頁面重整後仍會送完\uFF09\uFF0C
+   最多等 2.5 秒就直接登出回到首頁\u3002 */
+(function(){
+"use strict";
+if(typeof lgLogout!=="function")return;
+let busy=false;
+function send(method,path,body,token){
+  const h={"Content-Type":"application/json"};if(token)h["Authorization"]="Bearer "+token;
+  const opt={method:method,headers:h,body:body===undefined?undefined:JSON.stringify(body),keepalive:true};
+  /* keepalive 的內容上限約 64KB\uFF0C太大就改成一般請求 */
+  if(opt.body&&opt.body.length>60000)delete opt.keepalive;
+  return fetch(API_BASE+path,opt).catch(function(){});
+}
+lgLogout=async function(){
+  if(busy)return;busy=true;
+  document.querySelectorAll("[data-lglogout]").forEach(function(b){b.disabled=true;b.textContent="登出中\u2026"});
+  let token=null;try{const s=lgSession();token=s&&s.token}catch(e){}
+  const jobs=[];
+  try{
+    /* 進度\uFF1A有排定但還沒送出的儲存才送 */
+    if(eduT&&EDU_KEY&&eduReady){clearTimeout(eduT);eduT=null;jobs.push(send("PUT","/api/progress",{data:eduP},token))}
+    /* 筆記\uFF1A同上 */
+    if(ntT&&ntReady){clearTimeout(ntT);ntT=null;jobs.push(send("PUT","/api/notes",{data:ntData},token))}
+  }catch(e){}
+  if(token)jobs.push(send("POST","/api/auth/logout",undefined,token));
+  await Promise.race([Promise.all(jobs),new Promise(function(r){setTimeout(r,2500)})]);
+  try{window.sessionStorage.removeItem(LG_SES);window.sessionStorage.removeItem("llmguard.entered")}catch(e){}
+  lgReload();
+};
+})();
+
+</script>
 </body>
 </html>
