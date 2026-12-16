@@ -10827,6 +10827,114 @@ lgLogout=async function(){
 })();
 
 </script>
+<script id="loMain">
+/* ===== 登出加速 =====
+   原本登出會依序等三次後端回應\uFF08存進度 \u2192 存筆記 \u2192 登出\uFF09\uFF0C每次最多等 60 秒\uFF1B
+   Render 免費主機閒置後會休眠\uFF0C喚醒要 30\uFF5E60 秒\uFF0C所以按登出常常要等很久\u3002
+   現在改成\uFF1A只在有\u300C還沒存的變更\u300D時才送出儲存\uFF0C三個請求同時送出\uFF08keepalive\uFF0C頁面重整後仍會送完\uFF09\uFF0C
+   最多等 2.5 秒就直接登出回到首頁\u3002 */
+(function(){
+"use strict";
+if(typeof lgLogout!=="function")return;
+let busy=false;
+function send(method,path,body,token){
+  const h={"Content-Type":"application/json"};if(token)h["Authorization"]="Bearer "+token;
+  const opt={method:method,headers:h,body:body===undefined?undefined:JSON.stringify(body),keepalive:true};
+  /* keepalive 的內容上限約 64KB\uFF0C太大就改成一般請求 */
+  if(opt.body&&opt.body.length>60000)delete opt.keepalive;
+  return fetch(API_BASE+path,opt).catch(function(){});
+}
+lgLogout=async function(){
+  if(busy)return;busy=true;
+  document.querySelectorAll("[data-lglogout]").forEach(function(b){b.disabled=true;b.textContent="登出中\u2026"});
+  let token=null;try{const s=lgSession();token=s&&s.token}catch(e){}
+  const jobs=[];
+  try{
+    /* 進度\uFF1A有排定但還沒送出的儲存才送 */
+    if(eduT&&EDU_KEY&&eduReady){clearTimeout(eduT);eduT=null;jobs.push(send("PUT","/api/progress",{data:eduP},token))}
+    /* 筆記\uFF1A同上 */
+    if(ntT&&ntReady){clearTimeout(ntT);ntT=null;jobs.push(send("PUT","/api/notes",{data:ntData},token))}
+  }catch(e){}
+  if(token)jobs.push(send("POST","/api/auth/logout",undefined,token));
+  await Promise.race([Promise.all(jobs),new Promise(function(r){setTimeout(r,2500)})]);
+  try{window.sessionStorage.removeItem(LG_SES);window.sessionStorage.removeItem("llmguard.entered")}catch(e){}
+  lgReload();
+};
+})();
+
+</script>
+<script id="loMain">
+/* ===== 登出加速 =====
+   原本登出會依序等三次後端回應\uFF08存進度 \u2192 存筆記 \u2192 登出\uFF09\uFF0C每次最多等 60 秒\uFF1B
+   Render 免費主機閒置後會休眠\uFF0C喚醒要 30\uFF5E60 秒\uFF0C所以按登出常常要等很久\u3002
+   現在改成\uFF1A只在有\u300C還沒存的變更\u300D時才送出儲存\uFF0C三個請求同時送出\uFF08keepalive\uFF0C頁面重整後仍會送完\uFF09\uFF0C
+   最多等 2.5 秒就直接登出回到首頁\u3002 */
+(function(){
+"use strict";
+if(typeof lgLogout!=="function")return;
+let busy=false;
+function send(method,path,body,token){
+  const h={"Content-Type":"application/json"};if(token)h["Authorization"]="Bearer "+token;
+  const opt={method:method,headers:h,body:body===undefined?undefined:JSON.stringify(body),keepalive:true};
+  /* keepalive 的內容上限約 64KB\uFF0C太大就改成一般請求 */
+  if(opt.body&&opt.body.length>60000)delete opt.keepalive;
+  return fetch(API_BASE+path,opt).catch(function(){});
+}
+lgLogout=async function(){
+  if(busy)return;busy=true;
+  document.querySelectorAll("[data-lglogout]").forEach(function(b){b.disabled=true;b.textContent="登出中\u2026"});
+  let token=null;try{const s=lgSession();token=s&&s.token}catch(e){}
+  const jobs=[];
+  try{
+    /* 進度\uFF1A有排定但還沒送出的儲存才送 */
+    if(eduT&&EDU_KEY&&eduReady){clearTimeout(eduT);eduT=null;jobs.push(send("PUT","/api/progress",{data:eduP},token))}
+    /* 筆記\uFF1A同上 */
+    if(ntT&&ntReady){clearTimeout(ntT);ntT=null;jobs.push(send("PUT","/api/notes",{data:ntData},token))}
+  }catch(e){}
+  if(token)jobs.push(send("POST","/api/auth/logout",undefined,token));
+  await Promise.race([Promise.all(jobs),new Promise(function(r){setTimeout(r,2500)})]);
+  try{window.sessionStorage.removeItem(LG_SES);window.sessionStorage.removeItem("llmguard.entered")}catch(e){}
+  lgReload();
+};
+})();
+
+</script>
+<script id="loMain">
+/* ===== 登出加速 =====
+   原本登出會依序等三次後端回應\uFF08存進度 \u2192 存筆記 \u2192 登出\uFF09\uFF0C每次最多等 60 秒\uFF1B
+   Render 免費主機閒置後會休眠\uFF0C喚醒要 30\uFF5E60 秒\uFF0C所以按登出常常要等很久\u3002
+   現在改成\uFF1A只在有\u300C還沒存的變更\u300D時才送出儲存\uFF0C三個請求同時送出\uFF08keepalive\uFF0C頁面重整後仍會送完\uFF09\uFF0C
+   最多等 2.5 秒就直接登出回到首頁\u3002 */
+(function(){
+"use strict";
+if(typeof lgLogout!=="function")return;
+let busy=false;
+function send(method,path,body,token){
+  const h={"Content-Type":"application/json"};if(token)h["Authorization"]="Bearer "+token;
+  const opt={method:method,headers:h,body:body===undefined?undefined:JSON.stringify(body),keepalive:true};
+  /* keepalive 的內容上限約 64KB\uFF0C太大就改成一般請求 */
+  if(opt.body&&opt.body.length>60000)delete opt.keepalive;
+  return fetch(API_BASE+path,opt).catch(function(){});
+}
+lgLogout=async function(){
+  if(busy)return;busy=true;
+  document.querySelectorAll("[data-lglogout]").forEach(function(b){b.disabled=true;b.textContent="登出中\u2026"});
+  let token=null;try{const s=lgSession();token=s&&s.token}catch(e){}
+  const jobs=[];
+  try{
+    /* 進度\uFF1A有排定但還沒送出的儲存才送 */
+    if(eduT&&EDU_KEY&&eduReady){clearTimeout(eduT);eduT=null;jobs.push(send("PUT","/api/progress",{data:eduP},token))}
+    /* 筆記\uFF1A同上 */
+    if(ntT&&ntReady){clearTimeout(ntT);ntT=null;jobs.push(send("PUT","/api/notes",{data:ntData},token))}
+  }catch(e){}
+  if(token)jobs.push(send("POST","/api/auth/logout",undefined,token));
+  await Promise.race([Promise.all(jobs),new Promise(function(r){setTimeout(r,2500)})]);
+  try{window.sessionStorage.removeItem(LG_SES);window.sessionStorage.removeItem("llmguard.entered")}catch(e){}
+  lgReload();
+};
+})();
+
+</script>
 <style id="lpStyle2">
 /* ===== 30 秒重點卡 ===== */
 .lp-key{margin:16px 0 4px;padding:16px 18px;border-radius:22px;background:linear-gradient(135deg,color-mix(in srgb,var(--rc) 9%,#fff),#fff 60%);border:1.5px solid color-mix(in srgb,var(--rc) 25%,#fff)}
@@ -10964,6 +11072,36 @@ lgLogout=async function(){
 .rm-case b{display:block;font-size:13.5px;color:#25305c;line-height:1.55}
 .rm-case p{margin:4px 0 4px!important}
 .xt-rchip.sm{padding:1px 7px;font-size:10.5px;min-height:0}
+
+/* 防禦速查表\FF1A 完整名稱\FF0B 中性配色\FF08 顏色不代表好壞\FF09  */
+.df-card i{display:inline-flex;align-items:center;gap:5px;background:#fff;color:#2f3970;border:1.5px solid #d9def5;font-weight:700;font-size:12px;padding:3px 9px}
+.df-card i b,.df-chip b{font-size:11px;font-weight:900;color:#4150c9}
+.df-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:1.5px solid #d9def5;background:#fff;color:#2f3970;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;line-height:1.4}
+.df-chip:hover{border-color:#4150c9;background:#f4f6ff}
+.df-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+.df-legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:6px 0 4px;font-size:13px;color:#4b5687}
+.df-legend span{display:inline-flex;align-items:center;gap:6px}
+.df-legend .df-tip{color:#7b86ad}
+.df-t{min-width:1000px}
+.df-t thead th{vertical-align:bottom;padding:8px 4px}
+.df-ch{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;min-height:58px;padding:7px 4px;border:1.5px solid #dfe4f7;border-radius:12px;background:#fff;box-shadow:none;color:#2f3970;font:inherit;cursor:pointer}
+.df-ch small{font-size:10.5px;font-weight:900;color:#4150c9;letter-spacing:.02em}
+.df-ch span{font-size:12px;font-weight:800;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
+.df-ch:hover{border-color:#4150c9}
+.df-ch.on{background:#1f2747;border-color:#1f2747;color:#fff}.df-ch.on small{color:#c9d0ff}
+.df-t thead th.col{background:#e9ecff}
+.df-yes{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#4150c9;color:#fff;font-style:normal;font-size:13px;font-weight:900;line-height:1}
+.df-no{color:#c3c9e0;font-style:normal;font-weight:700}
+.df-r{border-left:4px solid #c9d0f5}
+.df-r .df-chip{margin-bottom:2px}
+/* 手機\FF1A 左右捲動時\FF0C 防禦名稱固定在左邊 */
+.df-t tbody th,.df-t thead th:first-child{position:sticky;left:0;z-index:1;background:#fff}
+.df-t thead th:first-child{background:#f4f6ff;z-index:2}
+.df-t tr.on th{background:#f4f6ff}.df-t tr.hit th{background:#fffbe8}
+.df-t{table-layout:fixed}
+.df-t thead th:first-child{width:200px}
+@media (max-width:760px){.df-t{min-width:900px}.df-t thead th:first-child{width:150px}.df-t tbody th{min-width:0}.df-rh{font-size:12.5px;padding:6px 4px}}
+.df-wrap .df-t{display:table;overflow:visible;max-width:none}
 
 </style>
 <script id="lpMain2">
@@ -11144,22 +11282,24 @@ const DEF=[
  ["🚨","監控與警報","記錄異常用量\u3001在提示裡埋金絲雀字串\u3001追蹤檢索結果\uFF0C出事能馬上發現\u3002",[7,10,8]]
 ];
 const DS={d:-1,r:0};
+/* 防禦速查表一律用中性的標籤與完整名稱\uFF1A顏色不代表好壞\uFF0C避免被誤認成\u300C紅\uFF1D危險\u3001綠\uFF1D安全\u300D */
+function dfChip(n,go){return'<button type="button" class="df-chip"'+(go?' data-xtgo="risk'+n+'"':' data-dfr="'+n+'"')+'><b>'+code(n)+'</b>'+esc(kb(n).zh||"")+'</button>'}
 function buildDefense(){
   const sec=mkPage("defense");if(!sec||sec.querySelector(".df-top"))return;
   const top=DEF.map(function(d,i){return[i,d[3].length]}).sort(function(a,b){return b[1]-a[1]}).slice(0,3);
   sec.innerHTML=hero("DEFENSE CHEAT SHEET \u00B7 防禦速查表","一頁看懂\uFF1A哪個防禦擋哪個風險","左邊是常見的防禦方法\uFF0C上面是十大風險\u3002點一個防禦\uFF0C看它能擋哪些風險\uFF1B點一個風險\uFF0C看要用哪些防禦\u3002","速查表")+
-  '<div class="panel un-panel df-top"><div class="kb-eyebrow un-eye">MOST USEFUL \u00B7 一招擋多個</div><h2 class="un-title">CP 值最高的三種防禦</h2><div class="df-cards">'+top.map(function(t){const d=DEF[t[0]];return'<button type="button" class="df-card" data-dfd="'+t[0]+'"><span aria-hidden="true">'+d[0]+'</span><b>'+esc(d[1])+'</b><small>可以降低 '+t[1]+' 個風險</small><div>'+d[3].map(function(n){return'<i style="--c:'+RC[n]+'">'+code(n)+'</i>'}).join("")+'</div></button>'}).join("")+'</div></div>'+
-  '<div class="panel un-panel"><div class="kb-eyebrow un-eye">MATRIX \u00B7 對照表</div><h2 class="un-title">防禦 \u00D7 風險對照表</h2><p class="al-note">\u25CF 表示這個防禦能有效降低該風險\u3002點列或欄可以加亮\u3002</p><div class="df-wrap" tabindex="0" role="region" aria-label="防禦與風險對照表\uFF0C可以左右捲動"><table class="df-t" id="dfT"></table></div><div id="dfInfo" class="df-info" aria-live="polite"></div></div>'+
-  '<div class="panel un-panel"><div class="kb-eyebrow un-eye">BY RISK \u00B7 依風險</div><h2 class="un-title">每個風險最重要的一招</h2><div class="df-risks">'+[1,2,3,4,5,6,7,8,9,10].map(function(n){return'<div class="df-r" style="--c:'+RC[n]+'"><button type="button" class="xt-rchip" style="--c:'+RC[n]+'" data-xtgo="risk'+n+'">'+code(n)+'</button><b>'+esc(kb(n).zh||"")+'</b><p>'+esc(KEY[n].def1)+'</p></div>'}).join("")+'</div></div>';
+  '<div class="panel un-panel df-top"><div class="kb-eyebrow un-eye">MOST USEFUL \u00B7 一招擋多個</div><h2 class="un-title">CP 值最高的三種防禦</h2><div class="df-cards">'+top.map(function(t){const d=DEF[t[0]];return'<button type="button" class="df-card" data-dfd="'+t[0]+'"><span aria-hidden="true">'+d[0]+'</span><b>'+esc(d[1])+'</b><small>可以降低 '+t[1]+' 個風險</small><div>'+d[3].slice().sort(function(x,y){return x-y}).map(function(n){return'<i><b>'+code(n)+'</b>'+esc(kb(n).zh||"")+'</i>'}).join("")+'</div></button>'}).join("")+'</div></div>'+
+  '<div class="panel un-panel"><div class="kb-eyebrow un-eye">MATRIX \u00B7 對照表</div><h2 class="un-title">防禦 \u00D7 風險對照表</h2><div class="df-legend"><span><i class="df-yes" aria-hidden="true">\u2713</i>能有效降低這個風險</span><span><i class="df-no" aria-hidden="true">\u2013</i>不是主要的防法</span><span class="df-tip">點防禦方法或風險名稱\uFF0C可以加亮整列\uFF0F整欄</span></div><div class="df-wrap" tabindex="0" role="region" aria-label="防禦與風險對照表\uFF0C可以左右捲動"><table class="df-t" id="dfT"></table></div><div id="dfInfo" class="df-info" aria-live="polite"></div></div>'+
+  '<div class="panel un-panel"><div class="kb-eyebrow un-eye">BY RISK \u00B7 依風險</div><h2 class="un-title">每個風險最重要的一招</h2><div class="df-risks">'+[1,2,3,4,5,6,7,8,9,10].map(function(n){return'<div class="df-r">'+dfChip(n,true)+'<p>'+esc(KEY[n].def1)+'</p></div>'}).join("")+'</div></div>';
   renderDef();
 }
 function renderDef(){
   const t=$("dfT");if(!t)return;
-  t.innerHTML='<thead><tr><th scope="col">防禦方法</th>'+[1,2,3,4,5,6,7,8,9,10].map(function(n){return'<th scope="col"><button type="button" class="df-ch'+(DS.r===n?" on":"")+'" style="--c:'+RC[n]+'" data-dfr="'+n+'" title="'+esc(kb(n).zh||"")+'">'+code(n).replace("LLM","")+'</button></th>'}).join("")+'</tr></thead><tbody>'+
-   DEF.map(function(d,i){const on=DS.d===i,hit=DS.r&&d[3].indexOf(DS.r)>=0;return'<tr class="'+(on?"on":"")+(hit?" hit":"")+(DS.r&&!hit?" dim":"")+'"><th scope="row"><button type="button" class="df-rh" data-dfd="'+i+'"><span aria-hidden="true">'+d[0]+'</span>'+esc(d[1])+'</button></th>'+[1,2,3,4,5,6,7,8,9,10].map(function(n){const y=d[3].indexOf(n)>=0;return'<td class="'+(DS.r===n?"col":"")+'">'+(y?'<span class="df-dot" style="--c:'+RC[n]+'" aria-label="有效">\u25CF</span>':'<span class="df-no" aria-hidden="true">\u00B7</span>')+'</td>'}).join("")+'</tr>'}).join("")+'</tbody>';
+  t.innerHTML='<thead><tr><th scope="col">防禦方法</th>'+[1,2,3,4,5,6,7,8,9,10].map(function(n){return'<th scope="col" class="'+(DS.r===n?"col":"")+'"><button type="button" class="df-ch'+(DS.r===n?" on":"")+'" data-dfr="'+n+'" aria-pressed="'+(DS.r===n?"true":"false")+'"><small>'+code(n)+'</small><span>'+esc(kb(n).zh||"")+'</span></button></th>'}).join("")+'</tr></thead><tbody>'+
+   DEF.map(function(d,i){const on=DS.d===i,hit=DS.r&&d[3].indexOf(DS.r)>=0;return'<tr class="'+(on?"on":"")+(hit?" hit":"")+(DS.r&&!hit?" dim":"")+'"><th scope="row"><button type="button" class="df-rh" data-dfd="'+i+'"><span aria-hidden="true">'+d[0]+'</span>'+esc(d[1])+'</button></th>'+[1,2,3,4,5,6,7,8,9,10].map(function(n){const y=d[3].indexOf(n)>=0;return'<td class="'+(DS.r===n?"col":"")+'">'+(y?'<span class="df-yes" role="img" aria-label="'+esc(d[1])+' 能降低 '+code(n)+' '+esc(kb(n).zh||"")+'">\u2713</span>':'<span class="df-no" role="img" aria-label="不是主要防法">\u2013</span>')+'</td>'}).join("")+'</tr>'}).join("")+'</tbody>';
   const info=$("dfInfo");
-  if(DS.d>=0){const d=DEF[DS.d];info.innerHTML='<b>'+d[0]+' '+esc(d[1])+'</b><p>'+esc(d[2])+'</p><div>能降低\uFF1A'+d[3].map(function(n){return'<button type="button" class="xt-rchip" style="--c:'+RC[n]+'" data-xtgo="risk'+n+'">'+code(n)+' '+esc(kb(n).zh||"")+'</button>'}).join(" ")+'</div>'}
-  else if(DS.r){const n=DS.r,list=DEF.filter(function(d){return d[3].indexOf(n)>=0});info.innerHTML='<b style="color:'+RC[n]+'">'+code(n)+' '+esc(kb(n).zh||"")+'</b>\u3000可以用這 '+list.length+' 種防禦\uFF1A<ul>'+list.map(function(d){return'<li><b>'+d[0]+' '+esc(d[1])+'</b>\uFF1A'+esc(d[2])+'</li>'}).join("")+'</ul>'}
+  if(DS.d>=0){const d=DEF[DS.d];info.innerHTML='<b>'+d[0]+' '+esc(d[1])+'</b><p>'+esc(d[2])+'</p><div class="df-chips">能降低\uFF1A'+d[3].slice().sort(function(x,y){return x-y}).map(function(n){return dfChip(n,true)}).join("")+'</div>'}
+  else if(DS.r){const n=DS.r,list=DEF.filter(function(d){return d[3].indexOf(n)>=0});info.innerHTML='<b>'+code(n)+' '+esc(kb(n).zh||"")+'</b>\u3000可以用這 '+list.length+' 種防禦\uFF1A<ul>'+list.map(function(d){return'<li><b>'+d[0]+' '+esc(d[1])+'</b>\uFF1A'+esc(d[2])+'</li>'}).join("")+'</ul>'}
   else info.innerHTML='<p class="muted">點上面任一個防禦或風險\uFF0C這裡會顯示說明\u3002</p>';
 }
 
@@ -11978,6 +12118,55 @@ function init(){
   addMenu();firstRun();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+
+</script>
+<style id="ntopStyle">
+</style>
+<script id="ntopMain">
+/* ===== 換頁時回到頁面最上面 =====
+   1. 換頁前先捲回頂端\u3002
+   2. \u300C使用說明\u300D在頁面第一次進入時會自動打開\uFF1B原本它會把頁面捲到下面的實驗區\uFF0C
+      看起來像換頁後停在底部\u3002現在自動打開時不捲動頁面\uFF0C使用者按\u300C下一步\u300D或自己打開時才捲\u3002
+   3. 登入前首頁與網站內頁互相切換時\uFF0C也回到最上面\u3002
+   需要停在特定位置的功能\uFF08跳到實驗\u3001跳到某則事件\uFF09是在換頁之後才捲動\uFF0C不受影響\u3002 */
+(function(){
+"use strict";
+try{if("scrollRestoration" in history)history.scrollRestoration="manual"}catch(e){}
+let quiet=false,quietT=0;
+function toTop(){
+  try{window.scrollTo({top:0,left:0,behavior:"instant"})}catch(e){window.scrollTo(0,0)}
+}
+function wrap(){
+  if(typeof go==="function"&&!go._top){
+    const g=go;go=function(){toTop();return g.apply(this,arguments)};go._top=true;
+  }
+  if(typeof gdScroll==="function"&&!gdScroll._top){
+    const s=gdScroll;gdScroll=function(){if(quiet)return;return s.apply(this,arguments)};gdScroll._top=true;
+  }
+  if(typeof gdOpen==="function"&&!gdOpen._top){
+    const o=gdOpen;
+    gdOpen=function(id,auto){
+      if(auto){quiet=true;clearTimeout(quietT);quietT=setTimeout(function(){quiet=false},900)}
+      return o.apply(this,arguments);
+    };gdOpen._top=true;
+  }
+  /* 使用者自己操作說明\uFF08下一步\u3001點圓點\u3001主動打開\uFF09時恢復捲動 */
+  document.addEventListener("click",function(e){
+    if(e.target&&e.target.closest&&e.target.closest("[data-gdgo],[data-gdnext],[data-gdprev],[data-gdopen],[data-gdfab],#gdCoach button")){quiet=false;clearTimeout(quietT)}
+  },true);
+}
+/* 3. 登入前首頁 \u21C4 網站內頁\uFF08登入\u3001回到學習\u3001\u2302 回到網站首頁\uFF09不是一般換頁\uFF0C
+      是切換 <html> 的 lp-on\uFF0C所以另外監看它\uFF1A一切換就回到最上面 */
+function watchLanding(){
+  const H=document.documentElement;let was=H.classList.contains("lp-on");
+  try{new MutationObserver(function(){
+    const now=H.classList.contains("lp-on");
+    if(now!==was){was=now;toTop();requestAnimationFrame(toTop)}
+  }).observe(H,{attributes:true,attributeFilter:["class"]})}catch(e){}
+}
+watchLanding();
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",wrap);else wrap();
 })();
 
 </script>
