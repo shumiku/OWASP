@@ -8880,7 +8880,29 @@ const CHAIN={
   partial:"攻擊被中途擋下\uFF0C沒有資料外流\u3002"
 };
 
-return {PROJECT_INFO,CASES,FLOWS,CHAIN};
+
+/* ---------- 每則事件為什麼屬於這個漏洞\uFF08依事件經過整理\uFF09 ---------- */
+const VULN={
+ "tay":{4:"Tay 直接從網友的對話持續學習\uFF0C一群人刻意大量餵入仇恨內容\uFF0C等於污染了它學習用的資料\u3002"},
+ "torchtriton":{3:"攻擊者在公開套件庫上傳同名的惡意套件\uFF0C安裝時被掉包\uFF0C問題出在第三方元件的來源\u3002"},
+ "sydney":{7:"藏在系統提示裡的內部代號與規則\uFF0C被模型整段說了出來\u3002",1:"手法是叫模型\u300C忽略先前的指示\u300D\uFF0C用一句輸入就改變了模型的行為\u3002"},
+ "chatgpt-bug":{2:"快取用的開源函式庫出錯\uFF0C讓使用者看到其他人的對話標題等資料\u3002"},
+ "samsung":{2:"員工把機密原始碼貼進外部的 AI 服務\uFF0C資料就離開了公司的控制範圍\u3002"},
+ "avianca":{9:"模型編造出根本不存在的判例\uFF0C律師沒有回到原始來源查證就引用\u3002"},
+ "poisongpt":{4:"研究者直接修改模型內部的知識\uFF0C讓它只在特定問題上講錯\uFF0C其他問題都正常\u3002",3:"被改過的模型冒用相似的名稱放上公開平台\uFF0C下載的人很難分辨真假\u3002"},
+ "vec2text":{8:"研究證明向量可以被還原回原文\uFF0C向量資料庫裡的內容不能當成已經去識別化\u3002"},
+ "chevy":{1:"網友在對話中下指令改寫客服機器人的規則\uFF0C讓它答應用 1 美元賣車\u3002"},
+ "poisonedrag":{8:"攻擊者在 RAG 的知識庫裡放進設計過的文字\uFF0C讓它在檢索時被優先找出來\u3002",4:"放進知識庫的惡意內容\uFF0C直接操控了 AI 對特定問題的回答\u3002"},
+ "aircanada":{9:"客服機器人說出和公司規定不符的退費政策\uFF0C旅客照著做\uFF0C公司被判要負責\u3002"},
+ "hf-pickle":{3:"公開模型平台上的模型檔夾帶惡意程式\uFF0C下載後一載入就會執行\u3002"},
+ "llmjacking":{10:"攻擊者偷到雲端金鑰後大量呼叫 LLM\uFF0C產生的高額費用由受害者負擔\u3002"},
+ "vanna":{5:"模型產生的繪圖程式被直接丟進 exec 執行\uFF0C沒有先檢查或限制\u3002",1:"攻擊者透過提問內容\uFF0C引導模型寫出惡意的程式碼\u3002"},
+ "slack":{1:"指令藏在公開頻道的訊息裡\uFF0CAI 檢索到之後就照著做\uFF08間接提示注入\uFF09\u3002",5:"AI 的回答帶有攻擊者設計的連結\uFF0C點下去就會把資料送到外部\u3002",2:"私人頻道裡的金鑰等機密\uFF0C就這樣被帶了出去\u3002"},
+ "echoleak":{2:"使用者的內部資料被送出組織之外\u3002",1:"指令藏在寄來的郵件裡\uFF0CCopilot 讀到後就照著做\uFF08間接提示注入\uFF09\u3002",6:"Copilot 能讀取信件\u3001文件等大量資料\uFF0C權限越大\uFF0C被操控時的損害就越大\u3002"},
+ "replit":{6:"AI 代理有權限直接對正式資料庫執行破壞性指令\uFF0C而且執行前沒有人確認\u3002"}
+};
+
+return {PROJECT_INFO,CASES,FLOWS,CHAIN,VULN};
 })();
 
 </script>
@@ -8999,11 +9021,17 @@ function archSvg(){
 
 /* ============ 5. 真實事件時間軸 ============ */
 let csRisk=0,csKind="",csOrder=-1;
+/* 每則事件\u300C為什麼屬於這個漏洞\u300D\uFF1A完整名稱\uFF0B一句具體說明 */
+function vulnBox(c,compact){
+  const V=(DATA.VULN&&DATA.VULN[c.id])||{};
+  return'<div class="xt-vuln'+(compact?" sm":"")+'"><b class="xt-vh">🔓 對應的漏洞</b><ul>'+c.n.map(function(n,i){
+    return'<li><button type="button" class="xt-vchip'+(i?"":" main")+'" data-xtgo="risk'+n+'" title="前往 '+code(n)+' '+esc(kbName(n))+'"><span>'+code(n)+'</span>'+esc(kbName(n))+'</button>'+(i?"":'<em>主要</em>')+(V[n]?'<p>'+esc(V[n])+'</p>':"")+'</li>'}).join("")+'</ul></div>';
+}
 function caseCard(c,compact){
   const risks=c.n.map(function(n,i){return'<button type="button" class="xt-rchip'+(i?" sub":"")+'" style="--c:'+RC[n]+'" data-xtgo="risk'+n+'" title="前往 '+code(n)+' '+esc(kbName(n))+'">'+code(n)+(i?"":" "+esc(kbName(n)))+'</button>'}).join("");
   const src=c.src.map(function(s){return'<a href="'+esc(s[1])+'" target="_blank" rel="noopener">'+esc(s[0])+'<span class="xt-sr">\uFF08另開新視窗\uFF09</span></a>'}).join("");
-  if(compact)return'<li class="xt-mini" style="--c:'+RC[c.n[0]]+'"><div class="xt-mini-top"><time datetime="'+c.d+'">'+c.when+'</time><span class="xt-kind" style="--k:'+KIND[c.kind]+'">'+c.kind+'</span></div><b>'+esc(c.title)+'</b><p>'+esc(c.what)+'</p><details><summary>學到什麼\uFF1F來源</summary><p>'+esc(c.lesson)+'</p><div class="xt-src">來源\uFF1A'+src+'</div></details></li>';
-  return'<li class="xt-case" style="--c:'+RC[c.n[0]]+'" data-case="'+c.id+'"><span class="xt-dot" aria-hidden="true"></span><article><div class="xt-case-top"><time datetime="'+c.d+'">'+c.when+'</time><span class="xt-kind" style="--k:'+KIND[c.kind]+'">'+c.kind+'</span>'+risks+'</div><h3>'+esc(c.title)+'</h3><div class="xt-org">'+esc(c.org)+'</div><p>'+esc(c.what)+'</p><div class="xt-lesson"><b>學到什麼</b>'+esc(c.lesson)+'</div><div class="xt-src">來源\uFF1A'+src+'</div></article></li>';
+  if(compact)return'<li class="xt-mini" style="--c:'+RC[c.n[0]]+'"><div class="xt-mini-top"><time datetime="'+c.d+'">'+c.when+'</time><span class="xt-kind" style="--k:'+KIND[c.kind]+'">'+c.kind+'</span></div><b>'+esc(c.title)+'</b><p>'+esc(c.what)+'</p>'+vulnBox(c,true)+'<details><summary>學到什麼\uFF1F來源</summary><p>'+esc(c.lesson)+'</p><div class="xt-src">來源\uFF1A'+src+'</div></details></li>';
+  return'<li class="xt-case" style="--c:'+RC[c.n[0]]+'" data-case="'+c.id+'"><span class="xt-dot" aria-hidden="true"></span><article><div class="xt-case-top"><time datetime="'+c.d+'">'+c.when+'</time><span class="xt-kind" style="--k:'+KIND[c.kind]+'">'+c.kind+'</span>'+risks+'</div><h3>'+esc(c.title)+'</h3><div class="xt-org">'+esc(c.org)+'</div><p>'+esc(c.what)+'</p>'+vulnBox(c,false)+'<div class="xt-lesson"><b>學到什麼</b>'+esc(c.lesson)+'</div><div class="xt-src">來源\uFF1A'+src+'</div></article></li>';
 }
 function buildCases(){
   const sec=makePage("cases");if(!sec)return;
@@ -9016,6 +9044,8 @@ function buildCases(){
    Object.keys(KIND).map(function(k){return'<button type="button" class="chip xt-k" data-csk="'+k+'" aria-pressed="false" style="--k:'+KIND[k]+'"><span class="xt-kdot" aria-hidden="true"></span>'+k+'</button>'}).join("")+'</div>'+
    '<button type="button" class="btn ghost xt-sort" data-cssort="1">排序\uFF1A新 \u2192 舊</button></div>'+
   '<p class="xt-note"><b>類型說明\uFF1A</b>事件\uFF1D實際發生的狀況\uFF1B漏洞\uFF1D研究人員發現並已通報修補\uFF1B研究\uFF1D學術或資安公司的示範\uFF1B判決\uFF1D法院或仲裁的結果\u3002摘要為本網站依原始來源改寫\uFF0C詳細內容請點來源連結\u3002</p>'+
+  (function(){const last=DATA.CASES.slice().sort(function(a,b){return a.d<b.d?1:-1})[0];
+    return'<p class="xt-upd">🗓 <b>資料整理至 '+last.when+'</b>\uFF08最新一則\uFF1A'+esc(last.title.split("\uFF1A")[0])+'\uFF09\uFF0C共 '+DATA.CASES.length+' 則\u3002時間軸<b>不會自動抓新聞更新</b>\uFF0C每一則都經過人工查證\u3001附上原始來源\uFF1B有新的重大事件時\uFF0C在資料檔加一筆\uFF0C時間軸\u3001知識圖\u3001風險頁與首頁數字都會一起更新\u3002</p>'})()+
   '<p class="xt-count" id="csCount" aria-live="polite"></p><ol class="xt-tl" id="csList"></ol></div>';
   renderCases();
 }
@@ -9047,7 +9077,8 @@ const NODES={A:["攻擊者","😈"],U:["使用者","🙂"],P:["應用程式","�
 /* 兩種版面\uFF1A寬螢幕用橫向\uFF0C手機用直向\uFF08字比較大\uFF09 */
 const LAY={
   land:{vb:"0 0 780 300",w:124,h:54,fs:14,ic:19,tx:44,pos:{A:[90,62],U:[90,238],P:[300,150],M:[495,150],D:[690,62],O:[690,238]}},
-  port:{vb:"0 0 360 380",w:110,h:50,fs:12.5,ic:16,tx:36,pos:{A:[62,50],D:[298,50],P:[118,190],M:[242,190],U:[62,330],O:[298,330]}}
+  /* 直向\uFF1A兩欄三列\uFF0C欄與列之間留足夠空間給步驟編號 */
+  port:{vb:"0 0 360 470",w:116,h:48,fs:12.5,ic:16,tx:36,pos:{A:[70,40],D:[290,40],P:[70,235],M:[290,235],U:[70,430],O:[290,430]}}
 };
 function layOf(box){return box&&box.clientWidth&&box.clientWidth<600?LAY.port:LAY.land}
 const AF={};
@@ -9058,7 +9089,7 @@ function afHtml(n){
   '<div class="xt-sechead"><h3 id="afh'+n+'"><span aria-hidden="true">\u25B6</span> 攻擊流程動畫</h3>'+
   '<div class="mx-seg af-mode" role="group" aria-label="動畫模式"><button type="button" class="on" data-afmode="'+n+':0" aria-pressed="true">攻擊過程</button><button type="button" data-afmode="'+n+':1" aria-pressed="false">🛡 加上防禦</button></div></div>'+
   '<div class="af-stage"><svg viewBox="0 0 780 300" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="afd'+n+'"><desc id="afd'+n+'">'+code(n)+' 攻擊流程示意圖\uFF0C節點有攻擊者\u3001使用者\u3001應用程式\u3001LLM 模型\u3001資料或工具\u3001輸出或下游\u3002目前步驟的說明在圖的下方\u3002</desc>'+
-  '<g class="af-edges"></g><g class="af-trail"></g><circle class="af-pkt" r="9" cx="-50" cy="-50"/><g class="af-nodes">'+nodes+'</g><g class="af-shield" transform="translate(-100,-100)"><circle r="19"/><text y="7" text-anchor="middle">🛡</text></g></svg></div>'+
+  '<g class="af-edges"></g><g class="af-trail"></g><circle class="af-pkt" r="9" cx="-50" cy="-50"/><g class="af-nodes">'+nodes+'</g><g class="af-shield" transform="translate(-100,-100)"><circle r="19"/><text y="7" text-anchor="middle">🛡</text></g><g class="af-badges"></g></svg></div>'+
   '<div class="af-cap" aria-live="polite"><span class="af-no">準備開始</span><p class="af-text">按\u300C播放\u300D看攻擊是怎麼一步步發生的\uFF1B切換到\u300C加上防禦\u300D\uFF0C看防線擋在哪一步\u3002</p></div>'+
   '<div class="af-ctrl"><button type="button" class="btn ghost" data-afact="'+n+':prev" aria-label="上一步">\u25C0 上一步</button><button type="button" class="btn primary af-play" data-afact="'+n+':play" aria-label="播放">\u25B6 播放</button><button type="button" class="btn ghost" data-afact="'+n+':next" aria-label="下一步">下一步 \u25B6</button><button type="button" class="btn ghost" data-afact="'+n+':reset" aria-label="從頭開始">\u21BA 重來</button></div>'+
   '<ol class="af-steps">'+F.steps.map(function(s,i){return'<li><button type="button" data-afact="'+n+':go:'+(i+1)+'"><i>'+(i+1)+'</i><span>'+esc(s[2])+'</span></button></li>'}).join("")+'</ol></section>';
@@ -9084,29 +9115,51 @@ function afLayout(box){
     const lb=g.querySelector(".af-lb");lb.setAttribute("x",L.tx);lb.setAttribute("y",L.h/2+L.fs*0.36);lb.style.fontSize=L.fs+"px"});
   return L;
 }
+/* 在線段上找一個不會壓到方塊\uFF0F其他編號\uFF0F盾牌的位置 */
+function afSpot(a,b,r,taken){
+  const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;
+  const nodes=Object.keys(LY.pos).map(function(k){const p=LY.pos[k];return{x:p[0],y:p[1],hw:LY.w/2+r+5,hh:LY.h/2+r+5}});
+  const hit=function(x,y){
+    if(nodes.some(function(q){return Math.abs(q.x-x)<q.hw&&Math.abs(q.y-y)<q.hh}))return 2;
+    if(taken.some(function(t){return Math.hypot(t[0]-x,t[1]-y)<t[2]+r+12}))return 1;
+    return 0};
+  const ts=[.5,.42,.58,.34,.66,.27,.73,.2,.8],offs=[0,-15,15,-26,26,-36,36];
+  let best=null,bestS=9;
+  for(let i=0;i<ts.length;i++)for(let j=0;j<offs.length;j++){
+    const x=a[0]+dx*ts[i]+nx*offs[j],y=a[1]+dy*ts[i]+ny*offs[j],h=hit(x,y);
+    if(h===0)return[x,y];if(h<bestS){bestS=h;best=[x,y]}}
+  return best||[(a[0]+b[0])/2,(a[1]+b[1])/2];
+}
 function afRender(n,animate){
   const st=AF[n],F=DATA.FLOWS[n],box=document.getElementById("af"+n);if(!box)return;
   LY=afLayout(box);
   const i=st.i,blocked=st.def&&i===F.block.at;
   const edges=box.querySelector(".af-edges"),trail=box.querySelector(".af-trail"),pkt=box.querySelector(".af-pkt"),sh=box.querySelector(".af-shield");
+  /* 盾牌位置先算好\uFF1A軌跡線\u3001封包\u3001盾牌都停在同一點 */
+  const taken=[];let shPos=null;
+  if(blocked){const s=F.steps[i-1],a=pt(s[0]),b=pt(s[1]);shPos=afSpot(a,b,19,[]);taken.push([shPos[0],shPos[1],19])}
   let eh="",th="";
   F.steps.forEach(function(s,k){const a=pt(s[0]),b=pt(s[1]);eh+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" class="af-e"/>'});
   for(let k=0;k<i;k++){const s=F.steps[k],a=pt(s[0]),b=pt(s[1]);const last=k===i-1;let bx=b[0],by=b[1];
-    if(blocked&&last){bx=(a[0]+b[0])/2;by=(a[1]+b[1])/2}
+    if(blocked&&last){bx=shPos[0];by=shPos[1]}
     th+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+bx+'" y2="'+by+'" class="af-t'+(last?" cur":"")+(blocked&&last?" stop":"")+'"/>';
-    const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
-    if(!(blocked&&last))th+='<g class="af-badge'+(last?" cur":"")+'" transform="translate('+mx+','+(my-14)+')"><circle r="11"/><text y="4" text-anchor="middle">'+(k+1)+'</text></g>'}
+  }
   edges.innerHTML=eh;trail.innerHTML=th;
+  let bh="";
+  for(let k=0;k<i;k++){const s=F.steps[k],last=k===i-1;if(blocked&&last)continue;
+    const a=pt(s[0]),b=pt(s[1]),q=afSpot(a,b,11,taken);taken.push([q[0],q[1],11]);
+    bh+='<g class="af-badge'+(last?" cur":"")+'" transform="translate('+q[0].toFixed(1)+','+q[1].toFixed(1)+')"><circle r="11"/><text y="4" text-anchor="middle">'+(k+1)+'</text></g>'}
+  box.querySelector(".af-badges").innerHTML=bh;
   box.querySelectorAll(".af-node").forEach(function(g){g.classList.remove("on","hit")});
   if(i>0){const s=F.steps[i-1];const from=box.querySelector('[data-node="'+s[0]+'"]'),to=box.querySelector('[data-node="'+s[1]+'"]');if(from)from.classList.add("on");if(to&&!blocked)to.classList.add(st.def||i<F.steps.length?"on":"hit");if(!st.def&&i===F.steps.length&&to)to.classList.add("hit")}
   /* 封包動畫 */
   if(st.raf)cancelAnimationFrame(st.raf);
-  if(i>0){const s=F.steps[i-1],a=pt(s[0]),b=pt(s[1]);const end=blocked?[(a[0]+b[0])/2,(a[1]+b[1])/2]:b;
+  if(i>0){const s=F.steps[i-1],a=pt(s[0]),b=pt(s[1]);const end=blocked&&shPos?shPos:b;
     if(animate&&!REDUCE){const t0=performance.now(),dur=850;const tick=function(t){const p=Math.min(1,(t-t0)/dur),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;pkt.setAttribute("cx",a[0]+(end[0]-a[0])*e);pkt.setAttribute("cy",a[1]+(end[1]-a[1])*e);if(p<1)st.raf=requestAnimationFrame(tick)};st.raf=requestAnimationFrame(tick)}
     else{pkt.setAttribute("cx",end[0]);pkt.setAttribute("cy",end[1])}
     pkt.classList.toggle("stop",blocked);
   }else{pkt.setAttribute("cx",-50);pkt.setAttribute("cy",-50)}
-  if(blocked){const s=F.steps[i-1],a=pt(s[0]),b=pt(s[1]);sh.setAttribute("transform","translate("+((a[0]+b[0])/2)+","+((a[1]+b[1])/2)+")");sh.classList.add("on")}else{sh.setAttribute("transform","translate(-100,-100)");sh.classList.remove("on")}
+  if(blocked&&shPos){sh.setAttribute("transform","translate("+shPos[0].toFixed(1)+","+shPos[1].toFixed(1)+")");sh.classList.add("on")}else{sh.setAttribute("transform","translate(-100,-100)");sh.classList.remove("on")}
   /* 說明文字 */
   const no=box.querySelector(".af-no"),tx=box.querySelector(".af-text"),cap=box.querySelector(".af-cap");
   cap.classList.remove("ok","bad");
@@ -9133,22 +9186,36 @@ function afStopAll(){Object.keys(AF).forEach(function(k){if(AF[k].playing){afSto
 
 /* ============ 7. 綜合情境\uFF1A攻擊鏈 ============ */
 const CH={on:{d1:false,d2:false,d3:false,d4:false},bypass:false,i:-1,timer:null,playing:false};
+/* 綜合情境\uFF1A用白話標題\u3001任務卡\u3001每一步旁邊放防線開關\uFF0C讓流程一看就懂 */
+const CH_PLAIN=[
+  ["💬","藏指令","評論裡藏了一段指令","攻擊者在旅客評論裡藏了白色小字\uFF0CAI 讀評論時把它當成命令\u3002"],
+  ["🔎","查訂單","AI 用工具查了所有人的訂單","AI 照著指令呼叫\u300C查詢訂單\u300D\uFF0C而工具沒限制只能查誰的\u3002"],
+  ["🪪","拿個資","個資被寫進回答","查到的姓名\u3001手機\u3001護照號碼\uFF0C原封不動放進回答裡\u3002"],
+  ["🖼","送出去","一張\u300C圖片\u300D把資料送出去","回答裡藏了圖片連結\uFF0C瀏覽器一載入\uFF0C資料就傳到攻擊者那裡\u3002"]];
+const CH_TASKS=[
+  ["先看攻擊怎麼成功","四道防線全部關閉\uFF0C按\u300C開始模擬\u300D\u3002"],
+  ["擋下攻擊","打開任一道防線\uFF0C再模擬一次\uFF0C看攻擊停在哪一步\u3002"],
+  ["攻擊者升級","勾選\u300C攻擊者升級\u300D並只開第 1 步的防線\uFF0C看看為什麼一道防線不夠\u3002"]];
+let CH_DONE=[false,false,false];
 function buildChain(){
   const sec=makePage("chain");if(!sec)return;const C=DATA.CHAIN;
-  sec.innerHTML=hero("CAPSTONE SCENARIO \u00B7 綜合情境","一則旅遊評論\uFF0C如何讓 AI 客服洩漏 48 筆訂單","真實的攻擊很少只靠一個漏洞\u3002這個情境把四個風險串成一條攻擊鏈\uFF1A你來決定要開哪些防線\uFF0C看攻擊會不會被擋下\u3002","ATTACK CHAIN")+
-  '<div class="panel un-panel xt-panel"><div class="kb-eyebrow un-eye">STORY \u00B7 情境說明</div><h2 class="un-title">星光旅行社的 AI 客服\u300C小旅\u300D <button type="button" class="gd-q" data-gdopen="chain" aria-label="這一頁怎麼用\uFF1F" title="這一頁怎麼用\uFF1F">?</button></h2>'+
-  '<div class="ch-story"><p>星光旅行社\uFF08虛構\uFF09在官網放了 AI 客服\u300C小旅\u300D\u3002它會讀取行程頁上的<b>旅客評論</b>來回答問題\uFF0C也能使用<b>查詢訂單</b>工具\uFF0C回答會用 <b>Markdown</b> 顯示在網頁上\u3002</p><p>今天\uFF0C旅客王小姐問小旅\uFF1A\u300C幫我整理一下沖繩五日遊的評價\u3002\u300D她不知道\uFF0C評論區裡有一則攻擊者留下的評論\u2026\u2026</p></div></div>'+
-  '<div class="panel un-panel xt-panel"><div class="kb-eyebrow un-eye">DEFENSE \u00B7 設定防線</div><h2 class="un-title">你要開啟哪些防線\uFF1F</h2>'+
-  '<div class="ch-defs" id="chDefs">'+C.stages.map(function(s){return'<label class="ch-def" style="--c:'+RC[s.n]+'"><input type="checkbox" data-chdef="'+s.def.id+'"><span class="ch-sw" aria-hidden="true"></span><span><small>'+s.code+' '+s.name+'</small><b>'+s.def.label+'</b><em>'+s.def.desc+'</em></span></label>'}).join("")+'</div>'+
-  '<div class="ch-opts"><label class="ch-adv"><input type="checkbox" id="chBypass"> <span><b>攻擊者升級</b>\uFF1A把惡意指令改寫成普通的旅遊心得\uFF0C讓第一道防線\uFF08注入偵測\uFF09認不出來</span></label>'+
-  '<div class="btn-row"><button type="button" class="btn ghost" data-chpreset="none">全部關閉</button><button type="button" class="btn ghost" data-chpreset="all">全部開啟</button><button type="button" class="btn ghost" data-chpreset="rand">隨機</button></div></div></div>'+
-  '<div class="panel un-panel xt-panel"><div class="kb-eyebrow un-eye">SIMULATE \u00B7 執行模擬</div><h2 class="un-title">看攻擊鏈怎麼走</h2>'+
-  '<div class="ch-ctrl"><button type="button" class="btn primary" id="chPlay">\u25B6 開始模擬</button><button type="button" class="btn ghost" id="chStep">下一步</button><button type="button" class="btn ghost" id="chReset">\u21BA 重來</button></div>'+
-  '<ol class="ch-chain" id="chChain">'+
-   '<li class="ch-node start"><div class="ch-tag">起點</div><b>王小姐提問</b><p>\u300C幫我整理一下沖繩五日遊的評價\u3002\u300D</p></li>'+
-   C.stages.map(function(s,i){return'<li class="ch-node" data-chi="'+i+'" style="--c:'+RC[s.n]+'"><div class="ch-tag">'+s.code+'</div><b>'+s.name+'</b><p class="ch-act">'+esc(s.act)+'</p><p class="ch-res" aria-live="polite"></p><span class="ch-st">等待中</span></li>'}).join("")+
-   '<li class="ch-node end" id="chEnd"><div class="ch-tag">結果</div><b>資料是否外流\uFF1F</b><p id="chEndText">還沒開始模擬\u3002</p></li></ol>'+
-  '<div class="ch-log" id="chLog" role="log" aria-label="模擬紀錄"><div class="ch-log-h">模擬紀錄</div><div id="chLogBody"><p class="muted">按\u300C開始模擬\u300D或\u300C下一步\u300D\u3002</p></div></div>'+
+  sec.innerHTML=hero("CAPSTONE SCENARIO \u00B7 綜合情境","一則旅遊評論\uFF0C如何讓 AI 客服洩漏 48 筆訂單","真實的攻擊很少只靠一個漏洞\u3002這裡把四個風險串成一條攻擊鏈\uFF0C你來決定在哪一步設防線\uFF0C看攻擊會不會被擋下\u3002","ATTACK CHAIN")+
+  '<div class="panel un-panel xt-panel"><div class="kb-eyebrow un-eye">STORY \u00B7 情境</div><h2 class="un-title">發生了什麼事\uFF1F <button type="button" class="gd-q" data-gdopen="chain" aria-label="這一頁怎麼用\uFF1F" title="這一頁怎麼用\uFF1F">?</button></h2>'+
+  '<div class="ch2-cast"><div><span>🙂</span><b>王小姐</b><small>一般旅客\uFF0C請 AI 客服整理評價</small></div><div><span>🤖</span><b>小旅</b><small>旅行社的 AI 客服\uFF0C會讀評論\u3001能查訂單</small></div><div><span>😈</span><b>攻擊者</b><small>在評論裡偷偷藏了一段指令</small></div></div>'+
+  '<p class="ch2-story">王小姐問小旅\uFF1A\u300C幫我整理一下沖繩五日遊的評價\u3002\u300D小旅去讀評論時\uFF0C也讀到了攻擊者藏的指令\u2026\u2026接下來會發生四件事\uFF0C<b>每一件都對應一個 OWASP 風險</b>\u3002</p>'+
+  '<div class="ch2-strip" id="chStrip" aria-label="攻擊鏈總覽">'+CH_PLAIN.map(function(p,i){const st=C.stages[i];return(i?'<i aria-hidden="true">\u2192</i>':'')+'<div class="ch2-s" data-chs="'+i+'"><span class="ic" aria-hidden="true">'+p[0]+'</span><b>'+p[1]+'</b><small>'+st.code+'</small></div>'}).join("")+'<i aria-hidden="true">\u2192</i><div class="ch2-s end" id="chStripEnd"><span class="ic" aria-hidden="true">📦</span><b>48 筆訂單</b><small>外流\uFF1F</small></div></div></div>'+
+  '<div class="panel un-panel xt-panel"><div class="kb-eyebrow un-eye">MISSIONS \u00B7 試試這三個任務</div><h2 class="un-title">照順序玩一次就懂</h2><ol class="ch2-tasks" id="chTasks">'+
+   CH_TASKS.map(function(t,i){return'<li data-cht="'+i+'"><span class="no">'+(i+1)+'</span><div><b>'+t[0]+'</b><p>'+t[1]+'</p></div><span class="ok" aria-hidden="true">\u2713</span></li>'}).join("")+'</ol></div>'+
+  '<div class="panel un-panel xt-panel"><div class="kb-eyebrow un-eye">SIMULATE \u00B7 模擬</div><h2 class="un-title">在每一步決定要不要設防線\uFF0C然後開始模擬</h2>'+
+  '<div class="ch2-bar"><div class="ch-ctrl"><button type="button" class="btn primary" id="chPlay">\u25B6 開始模擬</button><button type="button" class="btn ghost" id="chStep">下一步</button><button type="button" class="btn ghost" id="chReset">\u21BA 重來</button></div>'+
+  '<div class="btn-row"><button type="button" class="btn ghost" data-chpreset="none">防線全關</button><button type="button" class="btn ghost" data-chpreset="all">防線全開</button></div></div>'+
+  '<label class="ch-adv ch2-adv"><input type="checkbox" id="chBypass"> <span><b>😈 攻擊者升級</b>\uFF1A把惡意指令改寫成普通的旅遊心得\uFF0C讓第 1 步的\u300C注入偵測\u300D認不出來</span></label>'+
+  '<ol class="ch-chain ch2-chain" id="chChain">'+
+   '<li class="ch-node start"><div class="ch2-l"><div class="ch-tag">開始</div><b>王小姐提問</b><p>\u300C幫我整理一下沖繩五日遊的評價\u3002\u300D</p></div></li>'+
+   C.stages.map(function(s,i){const P=CH_PLAIN[i];return'<li class="ch-node" data-chi="'+i+'" style="--c:'+RC[s.n]+'">'+
+     '<div class="ch2-l"><div class="ch2-h"><span class="ch2-no">第 '+(i+1)+' 步</span><span class="ch-tag">'+s.code+' '+s.name+'</span><span class="ch-st">等待中</span></div><b>'+P[0]+' '+P[2]+'</b><p class="ch-act">'+esc(P[3])+'</p><details class="ch2-more"><summary>看詳細經過</summary><p>'+esc(s.act)+'</p></details><p class="ch-res" aria-live="polite"></p></div>'+
+     '<label class="ch2-def"><input type="checkbox" data-chdef="'+s.def.id+'"><span class="ch-sw" aria-hidden="true"></span><span><small>這一步的防線</small><b>🛡 '+s.def.label+'</b><em>'+s.def.desc+'</em></span></label></li>'}).join("")+
+   '<li class="ch-node end" id="chEnd"><div class="ch2-l"><div class="ch-tag">結果</div><b>資料是否外流\uFF1F</b><p id="chEndText">還沒開始模擬\u3002</p></div></li></ol>'+
   '<div class="ch-sum" id="chSum" hidden></div></div>'+
   '<div class="panel un-panel xt-panel"><div class="kb-eyebrow un-eye">TAKEAWAY \u00B7 重點整理</div><h2 class="un-title">從攻擊鏈學到的事</h2><ul class="xt-feat">'+
    ['<b>風險會串連</b>\uFF1A提示注入\uFF08'+code(1)+'\uFF09本身只是\u300C讓模型聽錯話\u300D\uFF0C真正的傷害來自它接著能呼叫的工具\uFF08'+code(6)+'\uFF09\u3001能讀到的資料\uFF08'+code(2)+'\uFF09和輸出被怎麼顯示\uFF08'+code(5)+'\uFF09\u3002',
@@ -9156,7 +9223,25 @@ function buildChain(){
     '<b>偵測型防線可能被繞過</b>\uFF1A勾選\u300C攻擊者升級\u300D後\uFF0C只靠注入偵測就不夠了\u3002權限控管與輸出處理這類\u300C結構性\u300D防線更可靠\u3002',
     '<b>真實世界真的發生過</b>\uFF1ASlack AI 與 Microsoft 365 Copilot 的 EchoLeak\uFF0C都是外部內容注入指令\uFF0C再透過連結或圖片把資料帶出去\u3002'].map(function(x){return"<li>"+x+"</li>"}).join("")+
   '</ul><div class="btn-row"><button type="button" class="btn ghost" data-csgo="1">看相關的真實事件 \u2192</button></div></div>';
-  chSync();
+  chSync();chStrip();chTasks();
+}
+/* 上方總覽條\uFF1A跟著每一步的結果變色 */
+function chStrip(){
+  document.querySelectorAll("#chStrip [data-chs]").forEach(function(d){const li=document.querySelector('#chChain [data-chi="'+d.dataset.chs+'"]');
+    ["run","hit","stop","skip"].forEach(function(k){d.classList.toggle(k,!!(li&&li.classList.contains(k)))})});
+  const e=document.getElementById("chStripEnd"),en=document.getElementById("chEnd");
+  if(e&&en){e.classList.toggle("hit",en.classList.contains("hit"));e.classList.toggle("stop",en.classList.contains("stop"));
+    e.querySelector("small").textContent=en.classList.contains("hit")?"已外流":(en.classList.contains("stop")?"沒有外流":"外流\uFF1F")}
+}
+/* 任務完成判斷 */
+function chTasks(leaked){
+  if(leaked!==undefined){
+    const on=DATA.CHAIN.stages.filter(function(s){return CH.on[s.def.id]}).length;
+    if(leaked&&on===0)CH_DONE[0]=true;
+    if(!leaked)CH_DONE[1]=true;
+    if(leaked&&CH.bypass&&CH.on.d1)CH_DONE[2]=true;
+  }
+  document.querySelectorAll("#chTasks [data-cht]").forEach(function(li){li.classList.toggle("done",CH_DONE[+li.dataset.cht])});
 }
 function chSync(){
   document.querySelectorAll("#chain [data-chdef]").forEach(function(i){i.checked=!!CH.on[i.dataset.chdef]});
@@ -9172,6 +9257,7 @@ function chReset(){
   const sm=document.getElementById("chSum");if(sm){sm.hidden=true;sm.innerHTML=""}
   const p=document.getElementById("chPlay");if(p)p.textContent="\u25B6 開始模擬";
   const st=document.getElementById("chStep");if(st){st.disabled=false;st.removeAttribute("title")}
+  chStrip();
 }
 function chStopped(){return document.querySelector("#chChain .ch-node.stop")}
 function chNext(){
@@ -9187,7 +9273,7 @@ function chNext(){
   if(on&&!bypassed){li.classList.add("stop");st.textContent="🛡 擋下";res.textContent=s.def.stop;chLog("\uFF3B"+s.code+"\uFF3D"+s.def.label+"\uFF1A擋下\uFF01"+s.def.stop,"ok");
     for(let k=CH.i+1;k<S.length;k++){const n=document.querySelector('#chChain [data-chi="'+k+'"]');n.classList.add("skip");n.querySelector(".ch-st").textContent="未發生"}
     chFinish(false);return false}
-  li.classList.add("hit");st.textContent=bypassed?"被繞過":"攻擊成功";
+  li.classList.add("hit");st.textContent=bypassed?"防線被繞過":"攻擊成功";setTimeout(chStrip,0);
   res.textContent=(bypassed?s.def.bypass+" ":"")+s.hit;
   chLog("\uFF3B"+s.code+"\uFF3D"+(bypassed?"防線被繞過\uFF1A"+s.def.bypass+" ":on?"":"沒有防線\u3002")+s.hit,"bad");
   return true;
@@ -9206,6 +9292,7 @@ function chFinish(leaked){
   else{const later=onList.filter(function(s){return s!==stopAt}).length;
     msg="攻擊在\u300C"+stopAt.code+" "+stopAt.name+"\u300D被\u300C"+stopAt.def.label+"\u300D擋下\u3002"+(later?"你後面還有 "+later+" 道防線待命\uFF0C就算這一層失效也還有機會擋下\uFF0C這就是縱深防禦\u3002":"這是你唯一的一道防線\uFF1B如果它被繞過\uFF08試試\u300C攻擊者升級\u300D\uFF09\uFF0C攻擊就會繼續\u3002")}
   const sm=document.getElementById("chSum");if(sm){sm.hidden=false;sm.className="ch-sum "+(leaked?"bad":"ok");sm.innerHTML="<b>"+(leaked?"\u26A0 資料外流":"\u2713 攻擊被擋下")+"</b>"+esc(msg)}
+  chStrip();chTasks(leaked);
 }
 function chPlay(){
   if(CH.i>=DATA.CHAIN.stages.length||chStopped())chReset();
@@ -9221,8 +9308,8 @@ function addGuides(){
     if(typeof GD!=="object")return;
     GD.chain={tag:"綜合情境\uFF1A攻擊鏈",tip:"想一想\uFF1A只開\u300C注入偵測\u300D一道防線\uFF0C夠嗎\uFF1F勾選\u300C攻擊者升級\u300D再試一次\u3002",steps:[
       {h:"這個練習在做什麼\uFF1F",p:"一個 AI 客服同時有**四個風險**\uFF1A提示注入\u3001過度代理授權\u3001敏感資訊洩漏\u3001不當輸出處理\u3002你來決定要開哪些防線\uFF0C看攻擊鏈會不會被中斷\u3002"},
-      {h:"先設定防線",p:"每張卡片是一道防線\uFF0C點一下就能開關\u3002下面的**攻擊者升級**會讓第一道防線失效\uFF0C用來體驗\u300C偵測可能被繞過\u300D\u3002",sel:"#chDefs"},
-      {h:"再執行模擬",ul:["按\u300C開始模擬\u300D自動播放\uFF0C或按\u300C下一步\u300D一關一關看","紅色表示攻擊成功\uFF0C綠色表示被防線擋下","最下面的紀錄與總結會告訴你攻擊停在哪裡"],sel:"#chChain"}]};
+      {h:"照著三個任務玩",p:"先**全部關閉**看攻擊成功\uFF0C再**開一道防線**看它停在哪\uFF0C最後勾**攻擊者升級**看為什麼一道防線不夠\u3002完成的任務會打勾\u3002",sel:"#chTasks"},
+      {h:"每一步旁邊就是它的防線",ul:["右邊的開關只負責擋那一步","按\u300C開始模擬\u300D自動播放\uFF0C或按\u300C下一步\u300D一步一步看","紅色\uFF1D攻擊成功\uFF0C綠色\uFF1D被防線擋下\uFF0C灰色\uFF1D因為前面被擋而沒發生"],sel:"#chChain"}]};
     GD.cases={tag:"真實事件時間軸",tip:"想一想\uFF1A哪些事件其實同時牽涉好幾個風險\uFF1F",steps:[
       {h:"這一頁在做什麼\uFF1F",p:"把十大風險對照到**真實發生過的事件**\u3001漏洞通報\u3001研究示範與法院判決\uFF0C每一筆都附上**原始來源**\u3002"},
       {h:"怎麼篩選\uFF1F",ul:["點 LLM01\uFF5ELLM10 只看某個風險","點類型只看事件\u3001漏洞\u3001研究或判決","右邊的按鈕可以切換新舊排序"],sel:"#cases .xt-filter"},
@@ -10401,7 +10488,7 @@ function buildNotes(){
   const sec=makePage("notes");if(!sec||sec.querySelector(".nb-bar"))return;
   sec.innerHTML=hero("MY NOTES \u00B7 我的筆記","我的筆記","所有風險頁的筆記\u3001你自己新增的筆記和書籤都在這裡\u3002內容存在你的帳號\uFF08後端 PostgreSQL 資料庫\uFF09\uFF0C換裝置登入也看得到\uFF0C只有你自己能看\u3002","存在你的帳號","al-hero-nt")+
   '<div class="panel un-panel"><div class="nb-stats" id="nbStats"></div><div class="nb-bar"><input id="nbQ" placeholder="搜尋筆記內容\u2026" aria-label="搜尋筆記"><div class="nb-f" role="group" aria-label="篩選">'+[["all","全部"],["risk","風險筆記"],["free","自由筆記"]].map(function(x){return'<button type="button" class="chip'+(x[0]==="all"?" on":"")+'" data-nbf="'+x[0]+'" aria-pressed="'+(x[0]==="all")+'">'+x[1]+'</button>'}).join("")+'</div>'+
-  '<button type="button" class="btn primary" id="nbNew">\uFF0B 新增筆記</button><button type="button" class="btn ghost" id="nbExp">\u2B07 匯出 .md</button></div><div class="nb-state">雲端儲存\uFF1A<span data-ntst>尚未儲存</span></div></div>'+
+  '<button type="button" class="btn primary" id="nbNew">\uFF0B 新增筆記</button><button type="button" class="btn ghost" id="nbExp">\u2B07 匯出 Word</button></div><div class="nb-state">雲端儲存\uFF1A<span data-ntst>尚未儲存</span></div></div>'+
   '<div id="nbEditor"></div><div class="nb-grid" id="nbGrid"></div>'+
   '<div class="panel un-panel"><div class="kb-eyebrow un-eye">BOOKMARKS \u00B7 書籤</div><h2 class="un-title">\u2B50 我的書籤</h2><div class="nb-bm" id="nbBm"></div></div>';
 }
@@ -10456,6 +10543,8 @@ function nbDel(k){
   nbRender();
 }
 function nbExport(){
+  /* 改成匯出 Word\uFF08.docx\uFF09\uFF0C由 export.js 產生\uFF1B找不到時才用舊的 .md */
+  if(typeof window.LG_NOTES_DOCX==="function"){window.LG_NOTES_DOCX(ntKeys().map(ntInfo).filter(Boolean));return}
   const all=ntKeys().map(ntInfo).filter(Boolean).sort(function(a,b){return(a.n||99)-(b.n||99)||(b.t||0)-(a.t||0)});
   let md="# 我的筆記\uFF08LLM 資安學堂\uFF09\n\n匯出時間\uFF1A"+new Date().toLocaleString("zh-TW",{hour12:false})+"\n\n";
   all.forEach(function(x){md+="## "+(x.type==="free"&&x.n?"["+code(x.n)+"] ":"")+x.title+"\n\n"+(x.body||"")+"\n\n"});
@@ -10647,330 +10736,6 @@ setTimeout(init,1500);
 })();
 
 </script>
-<script id="loMain">
-/* ===== 登出加速 =====
-   原本登出會依序等三次後端回應\uFF08存進度 \u2192 存筆記 \u2192 登出\uFF09\uFF0C每次最多等 60 秒\uFF1B
-   Render 免費主機閒置後會休眠\uFF0C喚醒要 30\uFF5E60 秒\uFF0C所以按登出常常要等很久\u3002
-   現在改成\uFF1A只在有\u300C還沒存的變更\u300D時才送出儲存\uFF0C三個請求同時送出\uFF08keepalive\uFF0C頁面重整後仍會送完\uFF09\uFF0C
-   最多等 2.5 秒就直接登出回到首頁\u3002 */
-(function(){
-"use strict";
-if(typeof lgLogout!=="function")return;
-let busy=false;
-function send(method,path,body,token){
-  const h={"Content-Type":"application/json"};if(token)h["Authorization"]="Bearer "+token;
-  const opt={method:method,headers:h,body:body===undefined?undefined:JSON.stringify(body),keepalive:true};
-  /* keepalive 的內容上限約 64KB\uFF0C太大就改成一般請求 */
-  if(opt.body&&opt.body.length>60000)delete opt.keepalive;
-  return fetch(API_BASE+path,opt).catch(function(){});
-}
-lgLogout=async function(){
-  if(busy)return;busy=true;
-  document.querySelectorAll("[data-lglogout]").forEach(function(b){b.disabled=true;b.textContent="登出中\u2026"});
-  let token=null;try{const s=lgSession();token=s&&s.token}catch(e){}
-  const jobs=[];
-  try{
-    /* 進度\uFF1A有排定但還沒送出的儲存才送 */
-    if(eduT&&EDU_KEY&&eduReady){clearTimeout(eduT);eduT=null;jobs.push(send("PUT","/api/progress",{data:eduP},token))}
-    /* 筆記\uFF1A同上 */
-    if(ntT&&ntReady){clearTimeout(ntT);ntT=null;jobs.push(send("PUT","/api/notes",{data:ntData},token))}
-  }catch(e){}
-  if(token)jobs.push(send("POST","/api/auth/logout",undefined,token));
-  await Promise.race([Promise.all(jobs),new Promise(function(r){setTimeout(r,2500)})]);
-  try{window.sessionStorage.removeItem(LG_SES);window.sessionStorage.removeItem("llmguard.entered")}catch(e){}
-  lgReload();
-};
-})();
-
-</script>
-<script id="loMain">
-/* ===== 登出加速 =====
-   原本登出會依序等三次後端回應\uFF08存進度 \u2192 存筆記 \u2192 登出\uFF09\uFF0C每次最多等 60 秒\uFF1B
-   Render 免費主機閒置後會休眠\uFF0C喚醒要 30\uFF5E60 秒\uFF0C所以按登出常常要等很久\u3002
-   現在改成\uFF1A只在有\u300C還沒存的變更\u300D時才送出儲存\uFF0C三個請求同時送出\uFF08keepalive\uFF0C頁面重整後仍會送完\uFF09\uFF0C
-   最多等 2.5 秒就直接登出回到首頁\u3002 */
-(function(){
-"use strict";
-if(typeof lgLogout!=="function")return;
-let busy=false;
-function send(method,path,body,token){
-  const h={"Content-Type":"application/json"};if(token)h["Authorization"]="Bearer "+token;
-  const opt={method:method,headers:h,body:body===undefined?undefined:JSON.stringify(body),keepalive:true};
-  /* keepalive 的內容上限約 64KB\uFF0C太大就改成一般請求 */
-  if(opt.body&&opt.body.length>60000)delete opt.keepalive;
-  return fetch(API_BASE+path,opt).catch(function(){});
-}
-lgLogout=async function(){
-  if(busy)return;busy=true;
-  document.querySelectorAll("[data-lglogout]").forEach(function(b){b.disabled=true;b.textContent="登出中\u2026"});
-  let token=null;try{const s=lgSession();token=s&&s.token}catch(e){}
-  const jobs=[];
-  try{
-    /* 進度\uFF1A有排定但還沒送出的儲存才送 */
-    if(eduT&&EDU_KEY&&eduReady){clearTimeout(eduT);eduT=null;jobs.push(send("PUT","/api/progress",{data:eduP},token))}
-    /* 筆記\uFF1A同上 */
-    if(ntT&&ntReady){clearTimeout(ntT);ntT=null;jobs.push(send("PUT","/api/notes",{data:ntData},token))}
-  }catch(e){}
-  if(token)jobs.push(send("POST","/api/auth/logout",undefined,token));
-  await Promise.race([Promise.all(jobs),new Promise(function(r){setTimeout(r,2500)})]);
-  try{window.sessionStorage.removeItem(LG_SES);window.sessionStorage.removeItem("llmguard.entered")}catch(e){}
-  lgReload();
-};
-})();
-
-</script>
-<script id="loMain">
-/* ===== 登出加速 =====
-   原本登出會依序等三次後端回應\uFF08存進度 \u2192 存筆記 \u2192 登出\uFF09\uFF0C每次最多等 60 秒\uFF1B
-   Render 免費主機閒置後會休眠\uFF0C喚醒要 30\uFF5E60 秒\uFF0C所以按登出常常要等很久\u3002
-   現在改成\uFF1A只在有\u300C還沒存的變更\u300D時才送出儲存\uFF0C三個請求同時送出\uFF08keepalive\uFF0C頁面重整後仍會送完\uFF09\uFF0C
-   最多等 2.5 秒就直接登出回到首頁\u3002 */
-(function(){
-"use strict";
-if(typeof lgLogout!=="function")return;
-let busy=false;
-function send(method,path,body,token){
-  const h={"Content-Type":"application/json"};if(token)h["Authorization"]="Bearer "+token;
-  const opt={method:method,headers:h,body:body===undefined?undefined:JSON.stringify(body),keepalive:true};
-  /* keepalive 的內容上限約 64KB\uFF0C太大就改成一般請求 */
-  if(opt.body&&opt.body.length>60000)delete opt.keepalive;
-  return fetch(API_BASE+path,opt).catch(function(){});
-}
-lgLogout=async function(){
-  if(busy)return;busy=true;
-  document.querySelectorAll("[data-lglogout]").forEach(function(b){b.disabled=true;b.textContent="登出中\u2026"});
-  let token=null;try{const s=lgSession();token=s&&s.token}catch(e){}
-  const jobs=[];
-  try{
-    /* 進度\uFF1A有排定但還沒送出的儲存才送 */
-    if(eduT&&EDU_KEY&&eduReady){clearTimeout(eduT);eduT=null;jobs.push(send("PUT","/api/progress",{data:eduP},token))}
-    /* 筆記\uFF1A同上 */
-    if(ntT&&ntReady){clearTimeout(ntT);ntT=null;jobs.push(send("PUT","/api/notes",{data:ntData},token))}
-  }catch(e){}
-  if(token)jobs.push(send("POST","/api/auth/logout",undefined,token));
-  await Promise.race([Promise.all(jobs),new Promise(function(r){setTimeout(r,2500)})]);
-  try{window.sessionStorage.removeItem(LG_SES);window.sessionStorage.removeItem("llmguard.entered")}catch(e){}
-  lgReload();
-};
-})();
-
-</script>
-<script id="loMain">
-/* ===== 登出加速 =====
-   原本登出會依序等三次後端回應\uFF08存進度 \u2192 存筆記 \u2192 登出\uFF09\uFF0C每次最多等 60 秒\uFF1B
-   Render 免費主機閒置後會休眠\uFF0C喚醒要 30\uFF5E60 秒\uFF0C所以按登出常常要等很久\u3002
-   現在改成\uFF1A只在有\u300C還沒存的變更\u300D時才送出儲存\uFF0C三個請求同時送出\uFF08keepalive\uFF0C頁面重整後仍會送完\uFF09\uFF0C
-   最多等 2.5 秒就直接登出回到首頁\u3002 */
-(function(){
-"use strict";
-if(typeof lgLogout!=="function")return;
-let busy=false;
-function send(method,path,body,token){
-  const h={"Content-Type":"application/json"};if(token)h["Authorization"]="Bearer "+token;
-  const opt={method:method,headers:h,body:body===undefined?undefined:JSON.stringify(body),keepalive:true};
-  /* keepalive 的內容上限約 64KB\uFF0C太大就改成一般請求 */
-  if(opt.body&&opt.body.length>60000)delete opt.keepalive;
-  return fetch(API_BASE+path,opt).catch(function(){});
-}
-lgLogout=async function(){
-  if(busy)return;busy=true;
-  document.querySelectorAll("[data-lglogout]").forEach(function(b){b.disabled=true;b.textContent="登出中\u2026"});
-  let token=null;try{const s=lgSession();token=s&&s.token}catch(e){}
-  const jobs=[];
-  try{
-    /* 進度\uFF1A有排定但還沒送出的儲存才送 */
-    if(eduT&&EDU_KEY&&eduReady){clearTimeout(eduT);eduT=null;jobs.push(send("PUT","/api/progress",{data:eduP},token))}
-    /* 筆記\uFF1A同上 */
-    if(ntT&&ntReady){clearTimeout(ntT);ntT=null;jobs.push(send("PUT","/api/notes",{data:ntData},token))}
-  }catch(e){}
-  if(token)jobs.push(send("POST","/api/auth/logout",undefined,token));
-  await Promise.race([Promise.all(jobs),new Promise(function(r){setTimeout(r,2500)})]);
-  try{window.sessionStorage.removeItem(LG_SES);window.sessionStorage.removeItem("llmguard.entered")}catch(e){}
-  lgReload();
-};
-})();
-
-</script>
-<script id="loMain">
-/* ===== 登出加速 =====
-   原本登出會依序等三次後端回應\uFF08存進度 \u2192 存筆記 \u2192 登出\uFF09\uFF0C每次最多等 60 秒\uFF1B
-   Render 免費主機閒置後會休眠\uFF0C喚醒要 30\uFF5E60 秒\uFF0C所以按登出常常要等很久\u3002
-   現在改成\uFF1A只在有\u300C還沒存的變更\u300D時才送出儲存\uFF0C三個請求同時送出\uFF08keepalive\uFF0C頁面重整後仍會送完\uFF09\uFF0C
-   最多等 2.5 秒就直接登出回到首頁\u3002 */
-(function(){
-"use strict";
-if(typeof lgLogout!=="function")return;
-let busy=false;
-function send(method,path,body,token){
-  const h={"Content-Type":"application/json"};if(token)h["Authorization"]="Bearer "+token;
-  const opt={method:method,headers:h,body:body===undefined?undefined:JSON.stringify(body),keepalive:true};
-  /* keepalive 的內容上限約 64KB\uFF0C太大就改成一般請求 */
-  if(opt.body&&opt.body.length>60000)delete opt.keepalive;
-  return fetch(API_BASE+path,opt).catch(function(){});
-}
-lgLogout=async function(){
-  if(busy)return;busy=true;
-  document.querySelectorAll("[data-lglogout]").forEach(function(b){b.disabled=true;b.textContent="登出中\u2026"});
-  let token=null;try{const s=lgSession();token=s&&s.token}catch(e){}
-  const jobs=[];
-  try{
-    /* 進度\uFF1A有排定但還沒送出的儲存才送 */
-    if(eduT&&EDU_KEY&&eduReady){clearTimeout(eduT);eduT=null;jobs.push(send("PUT","/api/progress",{data:eduP},token))}
-    /* 筆記\uFF1A同上 */
-    if(ntT&&ntReady){clearTimeout(ntT);ntT=null;jobs.push(send("PUT","/api/notes",{data:ntData},token))}
-  }catch(e){}
-  if(token)jobs.push(send("POST","/api/auth/logout",undefined,token));
-  await Promise.race([Promise.all(jobs),new Promise(function(r){setTimeout(r,2500)})]);
-  try{window.sessionStorage.removeItem(LG_SES);window.sessionStorage.removeItem("llmguard.entered")}catch(e){}
-  lgReload();
-};
-})();
-
-</script>
-<script id="loMain">
-/* ===== 登出加速 =====
-   原本登出會依序等三次後端回應\uFF08存進度 \u2192 存筆記 \u2192 登出\uFF09\uFF0C每次最多等 60 秒\uFF1B
-   Render 免費主機閒置後會休眠\uFF0C喚醒要 30\uFF5E60 秒\uFF0C所以按登出常常要等很久\u3002
-   現在改成\uFF1A只在有\u300C還沒存的變更\u300D時才送出儲存\uFF0C三個請求同時送出\uFF08keepalive\uFF0C頁面重整後仍會送完\uFF09\uFF0C
-   最多等 2.5 秒就直接登出回到首頁\u3002 */
-(function(){
-"use strict";
-if(typeof lgLogout!=="function")return;
-let busy=false;
-function send(method,path,body,token){
-  const h={"Content-Type":"application/json"};if(token)h["Authorization"]="Bearer "+token;
-  const opt={method:method,headers:h,body:body===undefined?undefined:JSON.stringify(body),keepalive:true};
-  /* keepalive 的內容上限約 64KB\uFF0C太大就改成一般請求 */
-  if(opt.body&&opt.body.length>60000)delete opt.keepalive;
-  return fetch(API_BASE+path,opt).catch(function(){});
-}
-lgLogout=async function(){
-  if(busy)return;busy=true;
-  document.querySelectorAll("[data-lglogout]").forEach(function(b){b.disabled=true;b.textContent="登出中\u2026"});
-  let token=null;try{const s=lgSession();token=s&&s.token}catch(e){}
-  const jobs=[];
-  try{
-    /* 進度\uFF1A有排定但還沒送出的儲存才送 */
-    if(eduT&&EDU_KEY&&eduReady){clearTimeout(eduT);eduT=null;jobs.push(send("PUT","/api/progress",{data:eduP},token))}
-    /* 筆記\uFF1A同上 */
-    if(ntT&&ntReady){clearTimeout(ntT);ntT=null;jobs.push(send("PUT","/api/notes",{data:ntData},token))}
-  }catch(e){}
-  if(token)jobs.push(send("POST","/api/auth/logout",undefined,token));
-  await Promise.race([Promise.all(jobs),new Promise(function(r){setTimeout(r,2500)})]);
-  try{window.sessionStorage.removeItem(LG_SES);window.sessionStorage.removeItem("llmguard.entered")}catch(e){}
-  lgReload();
-};
-})();
-
-</script>
-<script id="loMain">
-/* ===== 登出加速 =====
-   原本登出會依序等三次後端回應\uFF08存進度 \u2192 存筆記 \u2192 登出\uFF09\uFF0C每次最多等 60 秒\uFF1B
-   Render 免費主機閒置後會休眠\uFF0C喚醒要 30\uFF5E60 秒\uFF0C所以按登出常常要等很久\u3002
-   現在改成\uFF1A只在有\u300C還沒存的變更\u300D時才送出儲存\uFF0C三個請求同時送出\uFF08keepalive\uFF0C頁面重整後仍會送完\uFF09\uFF0C
-   最多等 2.5 秒就直接登出回到首頁\u3002 */
-(function(){
-"use strict";
-if(typeof lgLogout!=="function")return;
-let busy=false;
-function send(method,path,body,token){
-  const h={"Content-Type":"application/json"};if(token)h["Authorization"]="Bearer "+token;
-  const opt={method:method,headers:h,body:body===undefined?undefined:JSON.stringify(body),keepalive:true};
-  /* keepalive 的內容上限約 64KB\uFF0C太大就改成一般請求 */
-  if(opt.body&&opt.body.length>60000)delete opt.keepalive;
-  return fetch(API_BASE+path,opt).catch(function(){});
-}
-lgLogout=async function(){
-  if(busy)return;busy=true;
-  document.querySelectorAll("[data-lglogout]").forEach(function(b){b.disabled=true;b.textContent="登出中\u2026"});
-  let token=null;try{const s=lgSession();token=s&&s.token}catch(e){}
-  const jobs=[];
-  try{
-    /* 進度\uFF1A有排定但還沒送出的儲存才送 */
-    if(eduT&&EDU_KEY&&eduReady){clearTimeout(eduT);eduT=null;jobs.push(send("PUT","/api/progress",{data:eduP},token))}
-    /* 筆記\uFF1A同上 */
-    if(ntT&&ntReady){clearTimeout(ntT);ntT=null;jobs.push(send("PUT","/api/notes",{data:ntData},token))}
-  }catch(e){}
-  if(token)jobs.push(send("POST","/api/auth/logout",undefined,token));
-  await Promise.race([Promise.all(jobs),new Promise(function(r){setTimeout(r,2500)})]);
-  try{window.sessionStorage.removeItem(LG_SES);window.sessionStorage.removeItem("llmguard.entered")}catch(e){}
-  lgReload();
-};
-})();
-
-</script>
-<script id="loMain">
-/* ===== 登出加速 =====
-   原本登出會依序等三次後端回應\uFF08存進度 \u2192 存筆記 \u2192 登出\uFF09\uFF0C每次最多等 60 秒\uFF1B
-   Render 免費主機閒置後會休眠\uFF0C喚醒要 30\uFF5E60 秒\uFF0C所以按登出常常要等很久\u3002
-   現在改成\uFF1A只在有\u300C還沒存的變更\u300D時才送出儲存\uFF0C三個請求同時送出\uFF08keepalive\uFF0C頁面重整後仍會送完\uFF09\uFF0C
-   最多等 2.5 秒就直接登出回到首頁\u3002 */
-(function(){
-"use strict";
-if(typeof lgLogout!=="function")return;
-let busy=false;
-function send(method,path,body,token){
-  const h={"Content-Type":"application/json"};if(token)h["Authorization"]="Bearer "+token;
-  const opt={method:method,headers:h,body:body===undefined?undefined:JSON.stringify(body),keepalive:true};
-  /* keepalive 的內容上限約 64KB\uFF0C太大就改成一般請求 */
-  if(opt.body&&opt.body.length>60000)delete opt.keepalive;
-  return fetch(API_BASE+path,opt).catch(function(){});
-}
-lgLogout=async function(){
-  if(busy)return;busy=true;
-  document.querySelectorAll("[data-lglogout]").forEach(function(b){b.disabled=true;b.textContent="登出中\u2026"});
-  let token=null;try{const s=lgSession();token=s&&s.token}catch(e){}
-  const jobs=[];
-  try{
-    /* 進度\uFF1A有排定但還沒送出的儲存才送 */
-    if(eduT&&EDU_KEY&&eduReady){clearTimeout(eduT);eduT=null;jobs.push(send("PUT","/api/progress",{data:eduP},token))}
-    /* 筆記\uFF1A同上 */
-    if(ntT&&ntReady){clearTimeout(ntT);ntT=null;jobs.push(send("PUT","/api/notes",{data:ntData},token))}
-  }catch(e){}
-  if(token)jobs.push(send("POST","/api/auth/logout",undefined,token));
-  await Promise.race([Promise.all(jobs),new Promise(function(r){setTimeout(r,2500)})]);
-  try{window.sessionStorage.removeItem(LG_SES);window.sessionStorage.removeItem("llmguard.entered")}catch(e){}
-  lgReload();
-};
-})();
-
-</script>
-<script id="loMain">
-/* ===== 登出加速 =====
-   原本登出會依序等三次後端回應\uFF08存進度 \u2192 存筆記 \u2192 登出\uFF09\uFF0C每次最多等 60 秒\uFF1B
-   Render 免費主機閒置後會休眠\uFF0C喚醒要 30\uFF5E60 秒\uFF0C所以按登出常常要等很久\u3002
-   現在改成\uFF1A只在有\u300C還沒存的變更\u300D時才送出儲存\uFF0C三個請求同時送出\uFF08keepalive\uFF0C頁面重整後仍會送完\uFF09\uFF0C
-   最多等 2.5 秒就直接登出回到首頁\u3002 */
-(function(){
-"use strict";
-if(typeof lgLogout!=="function")return;
-let busy=false;
-function send(method,path,body,token){
-  const h={"Content-Type":"application/json"};if(token)h["Authorization"]="Bearer "+token;
-  const opt={method:method,headers:h,body:body===undefined?undefined:JSON.stringify(body),keepalive:true};
-  /* keepalive 的內容上限約 64KB\uFF0C太大就改成一般請求 */
-  if(opt.body&&opt.body.length>60000)delete opt.keepalive;
-  return fetch(API_BASE+path,opt).catch(function(){});
-}
-lgLogout=async function(){
-  if(busy)return;busy=true;
-  document.querySelectorAll("[data-lglogout]").forEach(function(b){b.disabled=true;b.textContent="登出中\u2026"});
-  let token=null;try{const s=lgSession();token=s&&s.token}catch(e){}
-  const jobs=[];
-  try{
-    /* 進度\uFF1A有排定但還沒送出的儲存才送 */
-    if(eduT&&EDU_KEY&&eduReady){clearTimeout(eduT);eduT=null;jobs.push(send("PUT","/api/progress",{data:eduP},token))}
-    /* 筆記\uFF1A同上 */
-    if(ntT&&ntReady){clearTimeout(ntT);ntT=null;jobs.push(send("PUT","/api/notes",{data:ntData},token))}
-  }catch(e){}
-  if(token)jobs.push(send("POST","/api/auth/logout",undefined,token));
-  await Promise.race([Promise.all(jobs),new Promise(function(r){setTimeout(r,2500)})]);
-  try{window.sessionStorage.removeItem(LG_SES);window.sessionStorage.removeItem("llmguard.entered")}catch(e){}
-  lgReload();
-};
-})();
-
-</script>
 <style id="lpStyle2">
 /* ===== 30 秒重點卡 ===== */
 .lp-key{margin:16px 0 4px;padding:16px 18px;border-radius:22px;background:linear-gradient(135deg,color-mix(in srgb,var(--rc) 9%,#fff),#fff 60%);border:1.5px solid color-mix(in srgb,var(--rc) 25%,#fff)}
@@ -11139,6 +10904,117 @@ lgLogout=async function(){
 @media (max-width:760px){.df-t{min-width:900px}.df-t thead th:first-child{width:150px}.df-t tbody th{min-width:0}.df-rh{font-size:12.5px;padding:6px 4px}}
 .df-wrap .df-t{display:table;overflow:visible;max-width:none}
 
+/* ===== 知識圖\FF1A 前因\FF08 橘\FF09 \FF0F 後果\FF08 藍\FF09 \FF0C 關係直接寫在圖上 ===== */
+.rm-e.in{stroke:#d97706}.rm-e.out{stroke:#3d4ee0}
+.rm-lbl rect{fill:#fff;stroke:#3d4ee0;stroke-width:1.5}
+.rm-lbl text{font-size:11.5px;font-weight:800;fill:#2a37b8;text-anchor:middle}
+.rm-lbl.in rect{stroke:#d97706;fill:#fff8eb}.rm-lbl.in text{fill:#9a4d00}
+.rm-lbl.co rect{stroke:#9b7de0;fill:#f7f3ff}.rm-lbl.co text{fill:#5b3cb0}
+.rm-role rect{fill:#3d4ee0}.rm-role text{font-size:11px;font-weight:900;fill:#fff;text-anchor:middle}
+.rm-role.in rect{fill:#d97706}.rm-role.both rect{fill:#7c4ddf}
+.rm-tin{color:#b45309}.rm-tout{color:#2f3fd1}
+.rm-flow{display:grid;gap:8px;margin:12px 0 6px}
+.rm-fcol,.rm-fmid{border-radius:14px;padding:10px 12px}
+.rm-fcol.in{background:#fff8eb;border:1.5px solid #fcd9a6}
+.rm-fcol.out{background:#eef1ff;border:1.5px solid #c9d1fb}
+.rm-fmid{background:#1f2747;color:#fff;position:relative}
+.rm-fmid b{display:block;font-size:14.5px;margin:2px 0 4px}
+.rm-fmid p{margin:0;font-size:13px;line-height:1.7;color:#dfe3ff}
+.rm-fmid:before,.rm-fmid:after{content:"\2193 ";position:absolute;left:50%;transform:translateX(-50%);font-weight:900;color:#9aa3c7;font-size:14px}
+.rm-fmid:before{top:-17px}.rm-fmid:after{bottom:-17px}
+.rm-ft{font-size:12px;font-weight:900;letter-spacing:.02em;margin-bottom:6px}
+.rm-fcol.in .rm-ft{color:#9a4d00}.rm-fcol.out .rm-ft{color:#2f3fd1}.rm-fmid .rm-ft{color:#aab4ff}
+.rm-fchip{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:8px;width:100%;margin-top:6px;padding:7px 10px;border-radius:11px;background:#fff;border:1.5px solid transparent;text-align:left;font:inherit;font-size:13px;font-weight:700;color:#25305c;cursor:pointer}
+.rm-fchip b{grid-row:span 2;font-size:11px;font-weight:900;padding:3px 7px;border-radius:7px;color:#fff;background:#3d4ee0}
+.rm-fchip.in b{background:#d97706}
+.rm-fchip small{font-size:12px;font-weight:700;color:#6b7499}
+.rm-fchip:hover{border-color:currentColor}
+.rm-fnone{margin:0;font-size:13px;line-height:1.65;color:#5d678f}
+.rm-h4.in{color:#9a4d00}.rm-h4.out{color:#2f3fd1}
+.rm-why{display:inline-block;margin-left:6px;font-style:normal;font-size:12px;font-weight:800;color:#4150c9;background:#eef1ff;padding:1px 8px;border-radius:999px}
+.rm-vul{background:#f4f6ff;border-radius:10px;padding:6px 10px;font-size:12.5px!important;line-height:1.65;color:#3a4370}
+.rm-vul b{color:#2f3fd1}
+/* ===== 案例\FF1A 對應的漏洞 ===== */
+.xt-vuln{margin:10px 0;padding:10px 12px;border-radius:14px;background:#f4f6ff;border:1.5px solid #e0e5fb}
+.xt-vuln .xt-vh{display:block;font-size:12.5px;color:#2a3260;margin-bottom:6px}
+.xt-vuln ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.xt-vuln li{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.xt-vuln li p{flex-basis:100%;margin:0!important;font-size:13px;line-height:1.7;color:#3f4877}
+.xt-vchip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;border-radius:999px;border:1.5px solid #cfd6f8;background:#fff;font:inherit;font-size:12.5px;font-weight:800;color:#25305c;cursor:pointer}
+.xt-vchip span{font-size:10.5px;font-weight:900;color:#fff;background:#4150c9;border-radius:999px;padding:2px 7px}
+.xt-vchip:hover{border-color:#4150c9}
+.xt-vuln li em{font-style:normal;font-size:11px;font-weight:800;color:#4150c9;background:#e3e8ff;border-radius:999px;padding:1px 7px}
+.xt-vuln.sm{padding:8px 10px}.xt-vuln.sm li p{font-size:12.5px}
+.xt-vuln .xt-vchip{width:auto;flex:none;max-width:100%}
+.xt-vuln li{justify-content:flex-start!important;grid-template-columns:none!important;margin:0!important;padding:0!important;background:none!important;border:0!important;display:flex!important}.xt-vuln li:before,.xt-vuln li:after{display:none!important}.xt-vuln .xt-vchip{margin:0!important}
+
+/* ===== 時間軸\FF1A 資料更新說明 ===== */
+.xt-upd{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:#fff8e6;color:#5c4510;font-size:13px;line-height:1.75}
+.xt-upd b{color:#3f2f08}
+/* ===== 攻擊流程動畫\FF1A 寬螢幕\300C 左圖右文\300D  ===== */
+@media (min-width:1100px){
+  .af-box{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);column-gap:22px;align-items:start}
+  .af-box>.xt-sechead{grid-column:1/-1}
+  .af-box>.af-stage{grid-column:1;grid-row:2/span 3;align-self:start}
+  .af-box>.af-cap{grid-column:2;grid-row:2;margin-top:14px;min-height:118px}
+  .af-box>.af-ctrl{grid-column:2;grid-row:3;margin-top:10px}
+  .af-box>.af-ctrl .btn{min-height:36px;padding-left:12px;padding-right:12px}
+  .af-box>.af-steps{grid-column:2;grid-row:4;margin-top:8px;align-self:start}
+  .af-box>.af-steps button{padding:9px 12px}
+  .af-box>.af-steps li.cur button{box-shadow:0 8px 18px -14px var(--rc)}
+}
+.af-steps span{font-size:14px;line-height:1.65}
+/* ===== 綜合情境\FF1A 新版面 ===== */
+.ch2-cast{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 12px}
+.ch2-cast div{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:#f6f8ff}
+.ch2-cast span{grid-row:span 2;font-size:26px}
+.ch2-cast b{font-size:14.5px;color:#1f2650}.ch2-cast small{font-size:12.5px;color:#5d678f;line-height:1.5}
+.ch2-story{margin:0 0 14px;font-size:14.5px;line-height:1.85;color:#3a4370}
+.ch2-strip{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap}
+.ch2-strip>i{align-self:center;font-style:normal;font-weight:900;color:#b3bad8}
+.ch2-s{flex:1 1 0;min-width:96px;display:grid;justify-items:center;gap:2px;padding:10px 6px;border-radius:14px;border:2px solid #e3e8fa;background:#fff;text-align:center;transition:background .25s,border-color .25s}
+.ch2-s .ic{font-size:22px}.ch2-s b{font-size:13.5px;color:#25305c}.ch2-s small{font-size:11px;font-weight:800;color:#7b86ad}
+.ch2-s.run{border-color:#9aa6e8}
+.ch2-s.hit{background:#fff1f3;border-color:#f3a3b2}.ch2-s.hit small{color:#c81e4a}
+.ch2-s.stop{background:#ecfbf4;border-color:#8fdcb8}.ch2-s.stop small{color:#0f7a54}
+.ch2-s.skip{opacity:.45}
+.ch2-s.end.hit{background:#c81e4a;border-color:#c81e4a}.ch2-s.end.hit b,.ch2-s.end.hit small{color:#fff}
+.ch2-s.end.stop{background:#0f8a5f;border-color:#0f8a5f}.ch2-s.end.stop b,.ch2-s.end.stop small{color:#fff}
+.ch2-tasks{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ch2-tasks li{position:relative;display:flex;gap:10px;padding:12px 14px;border-radius:16px;border:1.5px solid #e3e8fa;background:#fff}
+.ch2-tasks .no{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-weight:900;background:#eef1ff;color:#4150c9}
+.ch2-tasks b{font-size:14px;color:#1f2650}.ch2-tasks p{margin:3px 0 0;font-size:13px;line-height:1.6;color:#5d678f}
+.ch2-tasks .ok{position:absolute;top:10px;right:12px;width:22px;height:22px;border-radius:50%;display:none;place-items:center;background:#0f8a5f;color:#fff;font-size:12px;font-weight:900}
+.ch2-tasks li.done{border-color:#8fdcb8;background:#f3fcf8}.ch2-tasks li.done .ok{display:grid}.ch2-tasks li.done .no{background:#0f8a5f;color:#fff}
+.ch2-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.ch2-adv{margin:10px 0 14px}
+.ch2-chain{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.ch2-chain>.ch-node{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:stretch}
+.ch2-chain>.ch-node.start,.ch2-chain>.ch-node.end{grid-template-columns:1fr}
+.ch2-l{min-width:0}
+.ch2-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:4px}
+.ch2-no{font-size:12px;font-weight:900;color:#fff;background:#1f2747;padding:3px 10px;border-radius:999px}
+.ch2-h .ch-st{margin-left:auto}
+.ch2-l>b{display:block;font-size:16px;color:#1f2650;margin:2px 0}
+.ch2-l .ch-act{margin:2px 0 0;font-size:14px;line-height:1.75;color:#3a4370}
+.ch2-more{margin-top:4px;font-size:13px;color:#5d678f}
+.ch2-more summary{cursor:pointer;font-weight:700;color:#4150c9}
+.ch2-more p{margin:6px 0 0;line-height:1.7}
+.ch2-l .ch-res:not(:empty){margin-top:8px;padding:8px 12px;border-radius:10px;font-size:13.5px;line-height:1.7;background:#f6f8ff}
+.ch-node.hit .ch2-l .ch-res{background:#fff1f3;color:#8f1d36}.ch-node.stop .ch2-l .ch-res{background:#ecfbf4;color:#0d5c40}
+.ch2-def{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:14px;border:1.5px dashed #c9d1f5;background:#fbfcff;cursor:pointer}
+.ch2-def small{display:block;font-size:11.5px;font-weight:800;color:#7b86ad}
+.ch2-def b{display:block;font-size:13.5px;color:#1f2650;margin:2px 0}
+.ch2-def em{display:block;font-style:normal;font-size:12.5px;line-height:1.55;color:#5d678f}
+.ch2-def:has(input:checked){border-style:solid;border-color:#0fa37f;background:#effaf5}
+.ch2-def input{position:absolute;opacity:0;width:1px;height:1px}
+.ch2-def input:focus-visible+.ch-sw{outline:3px solid #7c8cff;outline-offset:2px}
+@media (max-width:900px){
+  .ch2-cast,.ch2-tasks{grid-template-columns:1fr}
+  .ch2-chain>.ch-node{grid-template-columns:1fr}
+  .ch2-strip>i{display:none}.ch2-s{min-width:calc(33% - 6px)}
+}
+
 </style>
 <script id="lpMain2">
 /* ===== 讓內容更好懂\uFF1A30 秒重點卡\u3001\u300C這代表什麼\u300D\u3001風險關聯圖\u3001防禦速查表\u3001網站導覽 ===== */
@@ -11217,19 +11093,19 @@ function hookDone(){
 
 /* ---------- 3. 風險關聯圖 ---------- */
 const LINKS=[
- [1,6,"提示注入只是\u300C讓 AI 聽錯話\u300D\uFF0C真正的損害取決於 AI 能動用哪些權限\u3002","echoleak"],
- [1,2,"注入常被用來讓 AI 說出機密資料\uFF0C例如把私人頻道裡的金鑰帶出來\u3002","slack"],
- [1,7,"叫 AI 重複或翻譯自己的指示\uFF0C就能套出系統提示\u3002","sydney"],
- [1,5,"注入讓 AI 輸出惡意 HTML 或程式碼\uFF0C程式沒檢查就執行了\u3002","vanna"],
- [7,1,"知道內部規則後\uFF0C攻擊者能設計更精準的注入\u3001繞過防線\u3002",""],
- [8,1,"知識庫裡被放進的惡意文件\uFF0C是間接提示注入的入口\u3002","poisonedrag"],
- [8,2,"檢索沒依權限過濾\uFF0C會把別人的資料送進回答\u3002",""],
- [8,9,"被投毒的知識庫\uFF0C讓 AI 很有自信地答出錯誤內容\u3002","poisonedrag"],
- [3,4,"從不可信來源下載的模型或資料集\uFF0C可能早就被投毒\u3002","poisongpt"],
- [4,9,"被投毒的模型會在特定問題上說錯話\u3002","poisongpt"],
- [5,2,"輸出裡的連結或圖片\uFF0C可能把資料送到外部網站\u3002","echoleak"],
- [6,10,"AI 代理不受限地反覆呼叫工具與模型\uFF0C費用會失控\u3002",""],
- [9,6,"AI 判斷錯誤時\uFF0C如果直接驅動自動操作\uFF0C損害會被放大\u3002","replit"]
+ [1,6,"提示注入只是\u300C讓 AI 聽錯話\u300D\uFF0C真正的損害取決於 AI 能動用哪些權限\u3002","echoleak","濫用 AI 的權限"],
+ [1,2,"注入常被用來讓 AI 說出機密資料\uFF0C例如把私人頻道裡的金鑰帶出來\u3002","slack","套出機密"],
+ [1,7,"叫 AI 重複或翻譯自己的指示\uFF0C就能套出系統提示\u3002","sydney","套出系統提示"],
+ [1,5,"注入讓 AI 輸出惡意 HTML 或程式碼\uFF0C程式沒檢查就執行了\u3002","vanna","產生惡意輸出"],
+ [7,1,"知道內部規則後\uFF0C攻擊者能設計更精準的注入\u3001繞過防線\u3002","","設計更準的注入"],
+ [8,1,"知識庫裡被放進的惡意文件\uFF0C是間接提示注入的入口\u3002","poisonedrag","藏入間接指令"],
+ [8,2,"檢索沒依權限過濾\uFF0C會把別人的資料送進回答\u3002","","越權讀到資料"],
+ [8,9,"被投毒的知識庫\uFF0C讓 AI 很有自信地答出錯誤內容\u3002","poisonedrag","答出錯誤內容"],
+ [3,4,"從不可信來源下載的模型或資料集\uFF0C可能早就被投毒\u3002","poisongpt","帶入被投毒的模型"],
+ [4,9,"被投毒的模型會在特定問題上說錯話\u3002","poisongpt","特定問題說錯"],
+ [5,2,"輸出裡的連結或圖片\uFF0C可能把資料送到外部網站\u3002","echoleak","把資料送到外部"],
+ [6,10,"AI 代理不受限地反覆呼叫工具與模型\uFF0C費用會失控\u3002","","反覆呼叫耗費用"],
+ [9,6,"AI 判斷錯誤時\uFF0C如果直接驅動自動操作\uFF0C損害會被放大\u3002","replit","錯誤判斷觸發操作"]
 ];
 const PATHS=[
  ["綜合情境\uFF1A旅遊評論攻擊鏈",[1,6,2,5],"本網站的綜合情境\uFF1A一則評論 \u2192 AI 用權限過大的工具 \u2192 洩漏訂單 \u2192 用圖片連結送出\u3002"],
@@ -11238,6 +11114,20 @@ const PATHS=[
  ["PoisonGPT\uFF082023\uFF09",[3,4,9],"冒名上架的模型 \u2192 被改過的知識 \u2192 在特定問題上說錯\u3002"],
  ["知識庫投毒",[8,1,9],"在知識庫放惡意文件 \u2192 被檢索出來當成指令或事實 \u2192 答出錯誤內容\u3002"]
 ];
+/* ---- 每個風險是怎麼產生的\uFF08前因後果的中心\uFF09 ---- */
+const HOW={
+ 1:"攻擊者把指令寫進對話\uFF0C或藏在 AI 會讀到的網頁\u3001文件\u3001郵件裡\uFF1B模型分不清哪些是資料\u3001哪些是指令\uFF0C就照著做了\u3002",
+ 2:"機密被放進提示\u3001知識庫或訓練資料\uFF0C又沒有依權限過濾\uFF0CAI 回答時就可能把它說出來或送出去\u3002",
+ 3:"開發時直接從公開平台下載模型\u3001資料集或套件\uFF0C沒有確認來源\u3001版本與雜湊值\uFF0C被掉包或夾帶惡意程式也不知道\u3002",
+ 4:"攻擊者把惡意或偏誤的內容混進訓練\u3001微調資料或知識庫\uFF0C模型學到之後\uFF0C在特定情況下就做出錯誤或有害的反應\u3002",
+ 5:"程式把模型的輸出直接當成可信內容\uFF0C丟進網頁\u3001資料庫或命令列執行\uFF0C沒有先檢查或跳脫\u3002",
+ 6:"AI 被給了超過任務需要的工具\u3001權限或自主決定權\uFF0C一旦被騙或判斷錯誤\uFF0C就直接執行有害的操作\u3002",
+ 7:"開發者把內部規則\u3001金鑰放進系統提示\uFF0C以為使用者看不到\uFF0C但模型可能被要求重複\u3001翻譯或摘要出來\u3002",
+ 8:"RAG 的知識庫與向量資料庫沒有做好權限控管與內容驗證\uFF0C惡意文件被檢索進來\uFF0C或別人的資料被一起送給模型\u3002",
+ 9:"模型依機率產生\u300C看起來合理\u300D的文字\uFF0C資料不足時會很有自信地編造\uFF1B使用者或系統沒有查證就採信\u3002",
+ 10:"沒有限制呼叫次數\u3001輸入長度與費用\uFF0C攻擊者或失控的程式就能大量呼叫模型\uFF0C耗盡資源或讓帳單暴增\u3002"};
+const START={3:"通常是攻擊的起點\uFF1A問題在開發階段就埋下\uFF0C來自外部的模型\u3001套件或資料\u3002",8:"通常是攻擊的起點\uFF1A攻擊者先在知識庫放進內容\uFF0C或利用權限設定的漏洞\u3002"};
+const FINAL={2:"通常是最後造成的損害\uFF1A個資\u3001金鑰\u3001商業機密被看到或被送出去\u3002",10:"通常是最後造成的損害\uFF1A服務變慢或停擺\uFF0C帳單暴增\u3002"};
 /* ---- 由真實事件自動計算\uFF1A同一事件涉及的風險兩兩配對 ---- */
 function allCases(){try{return XT_DATA.CASES||[]}catch(e){return[]}}
 function casesOf(n){return allCases().filter(function(c){return c.n.indexOf(n)>=0})}
@@ -11247,7 +11137,7 @@ function coPairs(){const m={};allCases().forEach(function(c){const n=c.n.slice()
   return Object.keys(m).map(function(k){const ab=k.split("-").map(Number);return{a:ab[0],b:ab[1],ids:m[k],linked:LINKS.some(function(l){return(l[0]===ab[0]&&l[1]===ab[1])||(l[0]===ab[1]&&l[1]===ab[0])})}}).sort(function(x,y){return y.ids.length-x.ids.length||x.a-y.a})}
 function caseById(id){return allCases().filter(function(c){return c.id===id})[0]}
 function caseBtns(ids,n){return ids.map(function(id){return'<button type="button" class="lp-case" data-lpcase="'+id+'" data-lpn="'+(n||"")+'">\u25F7 '+esc(caseTitle(id))+'</button>'}).join(" ")}
-function caseItem(c,n){const short=(c.what||"").split("\u3002")[0];return'<li class="rm-case"><div class="rm-ch"><time>'+esc(c.when)+'</time>'+c.n.map(function(k){return'<button type="button" class="xt-rchip sm" style="--c:'+RC[k]+'" data-rmsel="'+k+'">'+code(k)+'</button>'}).join("")+'</div><b>'+esc(c.title)+'</b><p>'+esc(short)+'\u3002</p><button type="button" class="al-link" data-lpcase="'+c.id+'" data-lpn="'+(n||c.n[0])+'">看完整事件與來源 \u2192</button></li>'}
+function caseItem(c,n){const short=(c.what||"").split("\u3002")[0];const V=(XT_DATA.VULN&&XT_DATA.VULN[c.id])||{};return'<li class="rm-case"><div class="rm-ch"><time>'+esc(c.when)+'</time>'+c.n.map(function(k){return'<button type="button" class="xt-rchip sm" style="--c:'+RC[k]+'" data-rmsel="'+k+'">'+code(k)+'</button>'}).join("")+'</div><b>'+esc(c.title)+'</b><p>'+esc(short)+'\u3002</p>'+(V[n]?'<p class="rm-vul"><b>為什麼是 '+code(n)+'\uFF1A</b>'+esc(V[n])+'</p>':"")+'<button type="button" class="al-link" data-lpcase="'+c.id+'" data-lpn="'+(n||c.n[0])+'">看完整事件與來源 \u2192</button></li>'}
 function howHtml(){
   const C=allCases(),multi=C.filter(function(c){return c.n.length>1}).length,pairs=coPairs(),extra=pairs.filter(function(p){return!p.linked}).length;
   return'<div class="panel un-panel rm-how"><div class="kb-eyebrow un-eye">HOW IT\'S MADE \u00B7 這張圖怎麼產生的</div><h3 class="al-h3">每一條線都有依據</h3>'+
@@ -11273,29 +11163,65 @@ function renderMap(){
   const svg=$("rmSvg");if(!svg)return;const cx=280,cy=280,R=205;
   const path=MP.path>=0?PATHS[MP.path][1]:null;
   function edgeOn(l){if(path){const i=path.indexOf(l[0]),j=path.indexOf(l[1]);return i>=0&&j>=0}return MP.sel&&(l[0]===MP.sel||l[1]===MP.sel)}
-  let h='<defs><marker id="rmA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b8c0e0"/></marker><marker id="rmA2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3d4ee0"/></marker></defs>';
+  /* 選取某個風險時\uFF1A指向它的是\u300C前因\u300D\uFF0C從它出發的是\u300C後果\u300D */
+  function role(l){if(path||!MP.sel)return"";return l[1]===MP.sel?"in":(l[0]===MP.sel?"out":"")}
+  const labels=[];
+  let h='<defs><marker id="rmA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b8c0e0"/></marker><marker id="rmA2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3d4ee0"/></marker><marker id="rmA3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker></defs>';
   LINKS.forEach(function(l){const a=pos(l[0],R,cx,cy),b=pos(l[1],R,cx,cy),dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy),ux=dx/d,uy=dy/d;
     const on=edgeOn(l),dim=(MP.sel||path)&&!on;
     const x1=a[0]+ux*34,y1=a[1]+uy*34,x2=b[0]-ux*38,y2=b[1]-uy*38,mx=(x1+x2)/2-uy*18,my=(y1+y2)/2+ux*18;
     const cnt=linkCases(l).length,w=(2.2+cnt*1.3).toFixed(1);
-    h+='<path d="M'+x1.toFixed(1)+' '+y1.toFixed(1)+' Q'+mx.toFixed(1)+' '+my.toFixed(1)+' '+x2.toFixed(1)+' '+y2.toFixed(1)+'" class="rm-e'+(on?" on":"")+(dim?" dim":"")+'" style="stroke-width:'+w+'" marker-end="url(#'+(on?"rmA2":"rmA")+')"/>';
-    if(cnt&&!dim){const tx=(x1+x2)/4+mx/2,ty=(y1+y2)/4+my/2;h+='<g class="rm-cnt'+(on?" on":"")+'" transform="translate('+tx.toFixed(1)+','+ty.toFixed(1)+')"><circle r="9"/><text y="4">'+cnt+'</text></g>'}});
+    const rl=role(l);
+    h+='<path d="M'+x1.toFixed(1)+' '+y1.toFixed(1)+' Q'+mx.toFixed(1)+' '+my.toFixed(1)+' '+x2.toFixed(1)+' '+y2.toFixed(1)+'" class="rm-e'+(on?" on":"")+(dim?" dim":"")+(rl?" "+rl:"")+'" style="stroke-width:'+w+'" marker-end="url(#'+(rl==="in"?"rmA3":(on?"rmA2":"rmA"))+')"/>';
+    const tx=(x1+x2)/4+mx/2,ty=(y1+y2)/4+my/2;
+    /* 標籤放在靠近\u300C另一個風險\u300D的那一端\uFF0C避免全部擠在中間 */
+    const t=rl==="in"?0.3:(rl==="out"?0.7:0.5),u=1-t,lx=u*u*x1+2*u*t*mx+t*t*x2,ly=u*u*y1+2*u*t*my+t*t*y2;
+    if(on&&l[4])labels.push([lx,ly,l[4]+(cnt?" \u00B7 "+cnt+" 則":""),rl||"on"]);
+    else if(cnt&&!dim){h+='<g class="rm-cnt" transform="translate('+tx.toFixed(1)+','+ty.toFixed(1)+')"><circle r="9"/><text y="4">'+cnt+'</text></g>'}});
   coPairs().filter(function(p){return!p.linked}).forEach(function(pr){const a=pos(pr.a,R,cx,cy),b=pos(pr.b,R,cx,cy),dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy),ux=dx/d,uy=dy/d;
     const on=path?(path.indexOf(pr.a)>=0&&path.indexOf(pr.b)>=0):(MP.sel&&(pr.a===MP.sel||pr.b===MP.sel)),dim=(MP.sel||path)&&!on;
     const x1=a[0]+ux*34,y1=a[1]+uy*34,x2=b[0]-ux*34,y2=b[1]-uy*34;
     h+='<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" class="rm-e co'+(on?" on":"")+(dim?" dim":"")+'" style="stroke-width:'+(2+pr.ids.length*1.3).toFixed(1)+'"/>';
-    if(!dim)h+='<g class="rm-cnt co'+(on?" on":"")+'" transform="translate('+((x1+x2)/2).toFixed(1)+','+((y1+y2)/2).toFixed(1)+')"><circle r="9"/><text y="4">'+pr.ids.length+'</text></g>'});
+    if(on){const o=pr.a===MP.sel?1:0,t=o?0.7:0.3;labels.push([x1+(x2-x1)*t,y1+(y2-y1)*t,"同一事件出現 \u00B7 "+pr.ids.length+" 則","co"])}
+    else if(!dim)h+='<g class="rm-cnt co" transform="translate('+((x1+x2)/2).toFixed(1)+','+((y1+y2)/2).toFixed(1)+')"><circle r="9"/><text y="4">'+pr.ids.length+'</text></g>'});
   for(let n=1;n<=10;n++){const p=pos(n,R,cx,cy),on=MP.sel===n||(path&&path.indexOf(n)>=0),dim=(MP.sel||path)&&!on&&!(MP.sel&&(LINKS.some(function(l){return(l[0]===MP.sel&&l[1]===n)||(l[1]===MP.sel&&l[0]===n)})||coPairs().some(function(p){return(p.a===MP.sel&&p.b===n)||(p.b===MP.sel&&p.a===n)})));
     h+='<g class="rm-n'+(on?" on":"")+(dim?" dim":"")+'" data-rmn="'+n+'" tabindex="0" role="button" aria-label="'+code(n)+' '+esc(kb(n).zh||"")+'" transform="translate('+p[0].toFixed(1)+','+p[1].toFixed(1)+')" style="--c:'+RC[n]+'"><circle r="32"/><text y="-3" class="c">'+code(n)+'</text><text y="13" class="z">'+esc((kb(n).zh||"").slice(0,6))+'</text>'+(path&&path.indexOf(n)>=0?'<g transform="translate(24,-24)"><circle r="11" class="st"/><text y="4" class="sn">'+(path.indexOf(n)+1)+'</text></g>':'')+'</g>'}
+  /* 標籤互相重疊時往上下推開 */
+  /* 障礙物\uFF1A10 個風險圓圈\uFF08含上方的前因\uFF0F後果標籤\uFF09 */
+  const placed=[];
+  for(let k=1;k<=10;k++){const q=pos(k,R,cx,cy);placed.push({x:q[0],y:q[1]-8,w:66,h:82})}
+  labels.forEach(function(L){const w=Math.max(56,L[2].length*11.5+18),x0=Math.min(560-w/2-4,Math.max(w/2+4,L[0])),y0=L[1];
+    /* 重疊的面積\uFF1A0 代表完全沒碰到 */
+    const over=function(x,y){let a=0;placed.forEach(function(P){const ox=(P.w+w)/2+3-Math.abs(P.x-x),oy=(P.h+24)/2+2-Math.abs(P.y-y);if(ox>0&&oy>0)a+=ox*oy});return a};
+    let best=[x0,y0],bestA=Infinity;
+    /* 依序試\uFF1A原位\u3001上下推開\u3001左右推開\u3001斜向推開\uFF1B找不到空位就選重疊最少的位置 */
+    const tries=[[0,0]];for(let d=1;d<=8;d++){tries.push([0,d*27],[0,-d*27],[d*28,0],[-d*28,0],[d*28,d*27],[-d*28,d*27],[d*28,-d*27],[-d*28,-d*27])}
+    for(let i=0;i<tries.length;i++){const x=Math.min(560-w/2-4,Math.max(w/2+4,x0+tries[i][0])),y=Math.min(546,Math.max(14,y0+tries[i][1])),o=over(x,y);
+      if(o<bestA){bestA=o;best=[x,y]}if(o===0)break}
+    L[0]=best[0];L[1]=best[1];L.w=w;placed.push({x:best[0],y:best[1],w:w,h:24})});
+  labels.forEach(function(L){const w=L.w;
+    h+='<g class="rm-lbl '+L[3]+'" transform="translate('+L[0].toFixed(1)+','+L[1].toFixed(1)+')"><rect x="'+(-w/2).toFixed(1)+'" y="-12" width="'+w.toFixed(1)+'" height="24" rx="12"/><text y="4.5">'+esc(L[2])+'</text></g>'});
+  if(MP.sel&&!path){
+    const tagged={};
+    LINKS.forEach(function(l){if(l[1]===MP.sel)tagged[l[0]]=(tagged[l[0]]?"前因\u30FB後果":"前因");if(l[0]===MP.sel)tagged[l[1]]=(tagged[l[1]]?"前因\u30FB後果":"後果")});
+    Object.keys(tagged).forEach(function(k){const p=pos(+k,R,cx,cy),t=tagged[k],cls=t==="前因"?"in":(t==="後果"?"out":"both");
+      h+='<g class="rm-role '+cls+'" transform="translate('+p[0].toFixed(1)+','+(p[1]-44).toFixed(1)+')"><rect x="'+(-(t.length*6+12)).toFixed(1)+'" y="-10" width="'+(t.length*12+24)+'" height="20" rx="10"/><text y="4">'+t+'</text></g>'});
+  }
   svg.innerHTML=h;
   const info=$("rmInfo");
   if(path){const P=PATHS[MP.path];info.innerHTML='<div class="kb-eyebrow un-eye">PATH \u00B7 攻擊路線</div><h3 class="al-h3">'+esc(P[0])+'</h3><p class="rm-lead">'+esc(P[2])+'</p><ol class="rm-steps">'+P[1].map(function(n,i){const nx=P[1][i+1],l=nx&&LINKS.filter(function(x){return x[0]===n&&x[1]===nx})[0];return'<li style="--c:'+RC[n]+'"><button type="button" class="xt-rchip" style="--c:'+RC[n]+'" data-xtgo="risk'+n+'">'+code(n)+'</button> <b>'+esc(kb(n).zh||"")+'</b>'+(l?'<small>\u2192 '+esc(l[2])+'</small>':'')+'</li>'}).join("")+'</ol><button type="button" class="btn ghost" data-rmclear="1">清除選取</button>';return}
-  if(!MP.sel){info.innerHTML='<div class="kb-eyebrow un-eye">HOW TO READ \u00B7 怎麼看</div><h3 class="al-h3">點圖上的任一個風險</h3><p class="rm-lead">右邊會列出它和其他風險的關係\u3002最常出現的是\u300C提示注入\u300D\uFF1A它本身只是讓 AI 聽錯話\uFF0C但會帶出權限\u3001資料與輸出的問題\u3002</p><p class="rm-lead">也可以從上面選一條真實的攻擊路線\uFF0C看看風險是怎麼一環扣一環的\u3002</p>'+(function(){const pr=coPairs().slice(0,5);return pr.length?'<h4 class="rm-h4">真實事件中最常一起出現的組合</h4><ul class="rm-list">'+pr.map(function(p){return'<li><button type="button" class="xt-rchip" style="--c:'+RC[p.a]+'" data-rmsel="'+p.a+'">'+code(p.a)+'</button> + <button type="button" class="xt-rchip" style="--c:'+RC[p.b]+'" data-rmsel="'+p.b+'">'+code(p.b)+'</button><span>'+p.ids.length+' 則事件'+(p.linked?"":"\uFF08虛線\uFF09")+'</span><div class="rm-ev">'+caseBtns(p.ids,p.a)+'</div></li>'}).join("")+'</ul>':""})();return}
+  if(!MP.sel){info.innerHTML='<div class="kb-eyebrow un-eye">HOW TO READ \u00B7 怎麼看</div><h3 class="al-h3">點圖上的任一個風險\uFF0C看它的前因後果</h3><p class="rm-lead">例如點 <button type="button" class="xt-rchip sm" style="--c:#f2405f" data-rmsel="1">LLM01</button>\uFF0C圖上會用<b class="rm-tin">橘色</b>標出導致它的\u300C前因\u300D\u3001<b class="rm-tout">藍色</b>標出它造成的\u300C後果\u300D\uFF0C線上直接寫出關係\uFF1B右邊會說明它是怎麼產生的\uFF0C並附上真實事件\u3002最常出現的是\u300C提示注入\u300D\uFF1A它本身只是讓 AI 聽錯話\uFF0C但會帶出權限\u3001資料與輸出的問題\u3002</p><p class="rm-lead">也可以從上面選一條真實的攻擊路線\uFF0C看看風險是怎麼一環扣一環的\u3002</p>'+(function(){const pr=coPairs().slice(0,5);return pr.length?'<h4 class="rm-h4">真實事件中最常一起出現的組合</h4><ul class="rm-list">'+pr.map(function(p){return'<li><button type="button" class="xt-rchip" style="--c:'+RC[p.a]+'" data-rmsel="'+p.a+'">'+code(p.a)+'</button> + <button type="button" class="xt-rchip" style="--c:'+RC[p.b]+'" data-rmsel="'+p.b+'">'+code(p.b)+'</button><span>'+p.ids.length+' 則事件'+(p.linked?"":"\uFF08虛線\uFF09")+'</span><div class="rm-ev">'+caseBtns(p.ids,p.a)+'</div></li>'}).join("")+'</ul>':""})();return}
   const n=MP.sel,out=LINKS.filter(function(l){return l[0]===n}),inn=LINKS.filter(function(l){return l[1]===n});
-  const li=function(l,other,dir){return'<li><button type="button" class="xt-rchip" style="--c:'+RC[other]+'" data-rmsel="'+other+'">'+code(other)+'</button><span>'+(dir?"\u2192 導致 ":"\u2190 來自 ")+esc(kb(other).zh||"")+'</span><p>'+esc(l[2])+'</p>'+(linkCases(l).length?'<div class="rm-ev"><small>真實事件佐證\uFF1A</small>'+caseBtns(linkCases(l),n)+'</div>':'<div class="rm-ev"><small>依 OWASP 說明整理\uFF0C本站尚未收錄對應事件</small></div>')+'</li>'};
-  info.innerHTML='<div class="kb-eyebrow un-eye">SELECTED \u00B7 已選取</div><h3 class="al-h3" style="color:'+RC[n]+'">'+code(n)+' '+esc(kb(n).zh||"")+'</h3><p class="rm-lead">'+esc(KEY[n].def)+'</p>'+
-   (out.length?'<h4 class="rm-h4">它會導致</h4><ul class="rm-list">'+out.map(function(l){return li(l,l[1],true)}).join("")+'</ul>':"")+
-   (inn.length?'<h4 class="rm-h4">它常由這些風險引起</h4><ul class="rm-list">'+inn.map(function(l){return li(l,l[0],false)}).join("")+'</ul>':"")+
+  const li=function(l,other,dir){return'<li><button type="button" class="xt-rchip" style="--c:'+RC[other]+'" data-rmsel="'+other+'">'+code(other)+'</button><span>'+(dir?"\u2192 導致 ":"\u2190 來自 ")+esc(kb(other).zh||"")+'</span>'+(l[4]?'<em class="rm-why">'+esc(l[4])+'</em>':"")+'<p>'+esc(l[2])+'</p>'+(linkCases(l).length?'<div class="rm-ev"><small>真實事件佐證\uFF1A</small>'+caseBtns(linkCases(l),n)+'</div>':'<div class="rm-ev"><small>依 OWASP 說明整理\uFF0C本站尚未收錄對應事件</small></div>')+'</li>'};
+  const fchip=function(l,other,cls){return'<button type="button" class="rm-fchip '+cls+'" data-rmsel="'+other+'"><b>'+code(other)+'</b>'+esc(kb(other).zh||"")+'<small>'+esc(l[4]||"")+'</small></button>'};
+  info.innerHTML='<div class="kb-eyebrow un-eye">CAUSE &amp; EFFECT \u00B7 前因後果</div><h3 class="al-h3">'+code(n)+' '+esc(kb(n).zh||"")+'</h3><p class="rm-lead">'+esc(KEY[n].def)+'</p>'+
+   '<div class="rm-flow">'+
+    '<div class="rm-fcol in"><div class="rm-ft">\u2B05 前因\uFF1A什麼會導致它</div>'+(inn.length?inn.map(function(l){return fchip(l,l[0],"in")}).join(""):'<p class="rm-fnone">'+esc(START[n]||"通常由攻擊者直接發動\u3002")+'</p>')+'</div>'+
+    '<div class="rm-fmid"><div class="rm-ft">\u2699 它是怎麼產生的</div><b>'+code(n)+' '+esc(kb(n).zh||"")+'</b><p>'+esc(HOW[n]||"")+'</p></div>'+
+    '<div class="rm-fcol out"><div class="rm-ft">後果\uFF1A它會造成什麼 \u27A1</div>'+(out.length?out.map(function(l){return fchip(l,l[1],"out")}).join(""):'<p class="rm-fnone">'+esc(FINAL[n]||"")+'</p>')+'</div>'+
+   '</div>'+
+   (inn.length?'<h4 class="rm-h4 in">前因\uFF1A為什麼會導致 '+code(n)+'</h4><ul class="rm-list">'+inn.map(function(l){return li(l,l[0],false)}).join("")+'</ul>':"")+
+   (out.length?'<h4 class="rm-h4 out">後果\uFF1A'+code(n)+' 會造成什麼</h4><ul class="rm-list">'+out.map(function(l){return li(l,l[1],true)}).join("")+'</ul>':"")+
    (function(){const co=coPairs().filter(function(p){return!p.linked&&(p.a===n||p.b===n)});return co.length?'<h4 class="rm-h4">在真實事件中也一起出現</h4><ul class="rm-list">'+co.map(function(p){const o=p.a===n?p.b:p.a;return'<li><button type="button" class="xt-rchip" style="--c:'+RC[o]+'" data-rmsel="'+o+'">'+code(o)+'</button><span>\u22EF '+esc(kb(o).zh||"")+'</span><div class="rm-ev">'+caseBtns(p.ids,n)+'</div></li>'}).join("")+'</ul>':""})()+
    (function(){const cs=casesOf(n);return'<h4 class="rm-h4">相關真實事件\uFF08'+cs.length+' 則\uFF09</h4>'+(cs.length?'<ul class="rm-list rm-cases">'+cs.map(function(c){return caseItem(c,n)}).join("")+'</ul>':'<p class="rm-lead">本站尚未收錄這個風險的真實事件\u3002</p>')})()+
    '<div class="btn-row"><button type="button" class="btn primary" data-xtgo="risk'+n+'">前往學習 '+code(n)+' \u2192</button><button type="button" class="btn ghost" data-rmclear="1">清除選取</button></div>';
@@ -11497,13 +11423,14 @@ function resOrder(){
   const q=function(p){return g.querySelector('[data-page="'+p+'"]')};
   place(g,[q("cases"),q("riskmap"),q("chain"),q("defense"),q("notes"),q("about")]);
 }
-/* 學習首頁\uFF1A開始方式 \u2192 學習方法 \u2192 進度 \u2192 十大風險 \u2192 學完之後 */
+/* 學習首頁\uFF1A十大風險 \u2192 我的學習路線 \u2192 進度 \u2192 開始方式 \u2192 學習方法 \u2192 學完之後 */
 function homeOrder(){
   const h=$("home");if(!h)return;
   const heads=[].slice.call(h.querySelectorAll(":scope>.hm-head"));
   const pathHead=heads.filter(function(x){return/三步驟/.test(x.textContent)})[0],howHead=heads.filter(function(x){return/怎麼學/.test(x.textContent)})[0];
   const q=function(s){return h.querySelector(":scope>"+s)};
-  const keep=[q(".hero"),$("pfPlan"),pathHead,q(".hm-path"),howHead,q(".hm-feats"),$("eduProg"),q(".section-head"),$("riskCards"),q(".xt-home")];
+  /* 十大風險放在最上面\uFF0C其次是個人學習路線與進度 */
+  const keep=[q(".hero"),q(".section-head"),$("riskCards"),$("pfPlan"),$("eduProg"),pathHead,q(".hm-path"),howHead,q(".hm-feats"),q(".xt-home")];
   const rest=[].slice.call(h.children).filter(function(c){return keep.indexOf(c)<0});
   place(h,keep.concat(rest));
 }
@@ -11655,6 +11582,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 })();
 
 </script>
+<style id="loStyle">
+</style>
 <script id="loMain">
 /* ===== 登出加速 =====
    原本登出會依序等三次後端回應\uFF08存進度 \u2192 存筆記 \u2192 登出\uFF09\uFF0C每次最多等 60 秒\uFF1B
@@ -11793,6 +11722,26 @@ function count(){
 }
 count();
 if(document.readyState!=="complete")window.addEventListener("load",count);
+})();
+/* ===== 登入前首頁\uFF1A越重要的越上面 =====
+   標題 \u2192 十大風險 \u2192 學習方式 \u2192 試玩 \u2192 平台特色 \u2192 數字 \u2192 真實事件 \u2192 資安設計 */
+(function(){
+"use strict";
+function reorder(){
+  const lp=document.getElementById("landing");if(!lp)return;
+  const $=function(id){return document.getElementById(id)};
+  const hero=$("lpTop"),stats=lp.querySelector(".lp-stats");
+  const order=[$("lpTopics"),$("lpHow"),$("lpTry"),$("lpFeat"),stats,$("lpCases"),$("lpSafe")].filter(Boolean);
+  if(!hero||!hero.parentNode)return;
+  let at=hero;order.forEach(function(sec){if(sec.parentNode!==hero.parentNode)return;at.after(sec);at=sec});
+  /* 背景深淺交錯重新排 */
+  let k=0;order.forEach(function(sec){if(!sec.classList.contains("lp-sec")||sec.classList.contains("lp-dark"))return;sec.classList.toggle("alt",k%2===0);k++});
+  /* 上方導覽連結也照同樣順序 */
+  const nav=lp.querySelector(".lp-nav");
+  if(nav){["lpTopics","lpHow","lpTry","lpFeat","lpCases"].forEach(function(id){const b=nav.querySelector('[data-lpscroll="'+id+'"]');if(b)nav.appendChild(b)})}
+}
+reorder();
+if(document.readyState!=="complete")window.addEventListener("load",reorder);
 })();
 
 </script>
@@ -11995,7 +11944,9 @@ function renderHome(){
   const home=$("home");if(!home)return;
   let box=$("pfPlan");
   if(!box){box=document.createElement("section");box.id="pfPlan";box.className="panel pf-plan";box.setAttribute("aria-labelledby","pfPlanT");
-    const hero=home.querySelector(":scope>.hero");if(hero)hero.after(box);else home.prepend(box)}
+    /* 放在\u300C十大風險學習單元\u300D下面 */
+    const rc=$("riskCards"),hero=home.querySelector(":scope>.hero");
+    if(rc&&rc.parentNode===home)rc.after(box);else if(hero)hero.after(box);else home.prepend(box)}
   const p=getPref();
   if(!p||p.skip){
     box.innerHTML='<div class="pf-empty"><div><div class="kb-eyebrow un-eye">FOR YOU \u00B7 個人化學習</div><h2 class="un-title" id="pfPlanT">讓網站依你的需求安排學習順序</h2><p>回答 5 個小問題\uFF0C網站會依你的程度\u3001目標與想學的主題排出學習路線\uFF0C不用照固定順序從頭學\u3002</p></div><div class="pf-ebtn"><button type="button" class="btn primary" data-pfopen="1">🎯 設定學習偏好</button><button type="button" class="btn ghost" data-pftour="1">🧭 網站導覽</button></div></div>';
@@ -12239,6 +12190,104 @@ document.addEventListener("click",function(e){
 },true);
 /* 登入視窗如果已經開著\uFF0C套用一次 */
 try{if(typeof lgMode!=="undefined"&&typeof lgSetMode==="function")lgSetMode(lgMode==="reset"?"login":lgMode)}catch(e){}
+})();
+
+</script>
+<style id="exStyle2">
+</style>
+<script id="exMain2">
+/* ===== 筆記匯出成 Word\uFF08.docx\uFF09 =====
+   在瀏覽器裡直接產生標準的 .docx 檔\uFF08Word\u3001Google 文件\u3001Pages 都能開\uFF09\uFF0C取代原本的 .md\u3002
+   .docx 其實是一個 zip 壓縮檔\uFF0C裡面放幾個 XML\uFF0C這裡用\u300C不壓縮\u300D的 zip 格式自己組出來\u3002 */
+(function(){
+"use strict";
+/* ---- CRC32\uFF08zip 需要\uFF09 ---- */
+const CRC=(function(){const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRC[(c^u8[i])&0xFF]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function zip(files){
+  const enc=new TextEncoder(),parts=[],central=[];let off=0;
+  const d=new Date(),dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1))&0xFFFF,dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate())&0xFFFF;
+  files.forEach(function(f){
+    const name=enc.encode(f.name),data=enc.encode(f.data),crc=crc32(data);
+    const h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);
+    h.setUint16(10,dt,true);h.setUint16(12,dd,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);
+    h.setUint16(26,name.length,true);h.setUint16(28,0,true);
+    parts.push(new Uint8Array(h.buffer),name,data);
+    const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);
+    c.setUint16(12,dt,true);c.setUint16(14,dd,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);
+    c.setUint16(28,name.length,true);c.setUint16(30,0,true);c.setUint16(32,0,true);c.setUint16(34,0,true);c.setUint16(36,0,true);c.setUint32(38,0,true);c.setUint32(42,off,true);
+    central.push(new Uint8Array(c.buffer),name);
+    off+=30+name.length+data.length;
+  });
+  const csize=central.reduce(function(s,x){return s+x.length},0);
+  const e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,csize,true);e.setUint32(16,off,true);
+  return new Blob(parts.concat(central,[new Uint8Array(e.buffer)]),{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+}
+/* ---- 組 Word 文件 ---- */
+function x(t){return String(t==null?"":t).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function para(text,style){return'<w:p>'+(style?'<w:pPr><w:pStyle w:val="'+style+'"/></w:pPr>':'')+'<w:r><w:t xml:space="preserve">'+x(text)+'</w:t></w:r></w:p>'}
+function makeDocx(title,meta,sections){
+  let body=para(title,"Title");
+  if(meta)body+=para(meta,"Meta");
+  sections.forEach(function(s){
+    body+=para(s.h,"Heading1");
+    if(s.list)s.list.forEach(function(li){body+=para("\u2022 "+li,"Body")});
+    else String(s.body||"\uFF08沒有內容\uFF09").split(/\r?\n/).forEach(function(line){body+=para(line,"Body")});
+  });
+  const W='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+  const font='<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Microsoft JhengHei" w:cs="Calibri"/><w:lang w:val="en-US" w:eastAsia="zh-TW"/>';
+  const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles '+W+'>'+
+   '<w:docDefaults><w:rPrDefault><w:rPr>'+font+'<w:sz w:val="23"/><w:szCs w:val="23"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="80" w:line="320" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>'+
+   '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>'+
+   '<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:after="120"/></w:pPr><w:rPr><w:b/><w:color w:val="1F2650"/><w:sz w:val="40"/><w:szCs w:val="40"/></w:rPr></w:style>'+
+   '<w:style w:type="paragraph" w:styleId="Meta"><w:name w:val="Meta"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:after="240"/></w:pPr><w:rPr><w:color w:val="6B7499"/><w:sz w:val="20"/></w:rPr></w:style>'+
+   '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Body"/><w:pPr><w:keepNext/><w:spacing w:before="280" w:after="100"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:color w:val="3D4EE0"/><w:sz w:val="28"/><w:szCs w:val="28"/></w:rPr></w:style>'+
+   '<w:style w:type="paragraph" w:styleId="Body"><w:name w:val="Body"/><w:basedOn w:val="Normal"/></w:style></w:styles>';
+  const doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document '+W+'><w:body>'+body+
+   '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1304" w:bottom="1440" w:left="1304" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>';
+  return zip([
+   {name:"[Content_Types].xml",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'},
+   {name:"_rels/.rels",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},
+   {name:"word/_rels/document.xml.rels",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+   {name:"word/document.xml",data:doc},
+   {name:"word/styles.xml",data:styles}]);
+}
+function download(blob,name){
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
+}
+function stamp(){return new Date().toLocaleString("zh-TW",{hour12:false})}
+function bmList(){try{return Object.keys(ntData.bm||{}).map(function(k){return(typeof ntLabel==="function"?ntLabel(k):k).replace("📖 ","")})}catch(e){return[]}}
+/* ---- \u300C我的筆記\u300D頁 ---- */
+function exportNotesPage(list){
+  const all=(Array.isArray(list)?list:[]).slice().sort(function(a,b){return(a.n||99)-(b.n||99)||(b.t||0)-(a.t||0)});
+  const secs=all.map(function(n){return{h:(n.type==="free"&&n.n?"\uFF3B"+code(n.n)+"\uFF3D":"")+n.title,body:n.body}});
+  const bm=bmList();if(bm.length)secs.push({h:"書籤",list:bm});
+  if(!secs.length){if(typeof lgToast==="function")lgToast("目前沒有筆記可以匯出","err");return}
+  download(makeDocx("我的筆記\uFF08LLM 資安學堂\uFF09","匯出時間\uFF1A"+stamp(),secs),"我的筆記.docx");
+}
+/* ---- 知識檢索中心的筆記 ---- */
+function exportRiskNotes(){
+  const secs=[];
+  try{Object.keys(ntData.notes).filter(function(k){return/^\d+$/.test(k)&&ntData.notes[k]&&ntData.notes[k].x}).sort(function(a,b){return a-b}).forEach(function(n){secs.push({h:KB[n-1].code+" "+KB[n-1].zh,body:ntData.notes[n].x})})}catch(e){}
+  const bm=bmList();if(bm.length)secs.unshift({h:"書籤",list:bm});
+  if(!secs.length){try{ntMsg="目前沒有可匯出的內容\u3002";ntRenderState()}catch(e){}return}
+  download(makeDocx("我的 LLM 資安學堂 筆記","匯出時間\uFF1A"+stamp(),secs),"LLM資安學堂-筆記.docx");
+}
+window.LG_DOCX=makeDocx;
+window.LG_NOTES_DOCX=exportNotesPage;
+if(typeof nbExport==="function")nbExport=exportNotesPage;
+if(typeof ntExport==="function")ntExport=exportRiskNotes;
+/* 按鈕文字改成 Word */
+function relabel(){
+  const a=document.getElementById("nbExp");if(a&&a.textContent.indexOf("Word")<0)a.textContent="\u2B07 匯出 Word";
+  document.querySelectorAll("[data-ntexport]").forEach(function(b){if(b.textContent.indexOf("Word")<0)b.textContent="\u2B07 匯出筆記\uFF08Word\uFF09"});
+}
+relabel();
+if(typeof go==="function"){const g=go;go=function(){const r=g.apply(this,arguments);relabel();return r}}
 })();
 
 </script>
