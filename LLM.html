@@ -3456,7 +3456,7 @@ function lgSetMode(m){
   lgMode=lgRole==="admin"?"login":m;
   const reg=lgMode==="reg",reset=lgMode==="reset",g=function(i){return document.getElementById(i)};
   g("lgTitle").textContent=reg?"建立使用者帳號":(reset?"忘記密碼":"登入");
-  g("lgSub").textContent=reg?"註冊後會自動登入\uFF0C並取得一組復原碼\uFF08忘記密碼時使用\uFF09\u3002":(reset?"輸入帳號\u3001註冊時取得的復原碼\uFF0C並設定新的密碼\u3002":(lgRole==="admin"?"管理者帳號由系統預設\uFF0C或由其他管理者建立\u3002":"選擇你的身分\uFF0C輸入帳號與密碼\u3002"));
+  g("lgSub").textContent=reg?"註冊後會自動登入\u3002":(reset?"輸入帳號\u3001註冊時取得的復原碼\uFF0C並設定新的密碼\u3002":(lgRole==="admin"?"管理者帳號由系統預設\uFF0C或由其他管理者建立\u3002":"選擇你的身分\uFF0C輸入帳號與密碼\u3002"));
   g("lgRegFields").hidden=!(reg||reset);g("lgResetFields").hidden=!reset;g("lgHint").hidden=!(reg||reset);
   g("lgInviteWrap").hidden=!(reg&&lgCfg.register_code_required);
   g("lgSubmit").textContent=reg?"註冊並登入":(reset?"重設密碼並登入":"登入");
@@ -3546,7 +3546,7 @@ async function lgAdminAdd(){
   const pp=lgPwdProblem(pass);if(pp){lgAdMsg(pp,"err");return}
   let ar=null;try{ar=await lgApi("POST","/api/admin/users",{username:name,password:pass,role:role})}catch(e){lgAdMsg(e.message,"err");return}
   document.getElementById("lgAddU").value="";document.getElementById("lgAddP").value="";
-  lgAdMsg("已新增"+lgRoleName(role)+"帳號\u300C"+name+"\u300D\u3002"+(ar&&ar.recovery_code?"\u3000復原碼\uFF1A"+ar.recovery_code+"\uFF08只顯示這一次\uFF0C請交給該使用者保存\uFF09":""),"ok");lgAdminRender();
+  lgAdMsg("已新增"+lgRoleName(role)+"帳號\u300C"+name+"\u300D\u3002","ok");lgAdminRender();
 }
 /* ---------- 事件 ---------- */
 document.addEventListener("click",function(e){
@@ -8289,7 +8289,7 @@ ad.insertAdjacentHTML("beforeend",
  '<div class="panel module-panel lg-admin adm-panel" id="lgAdmin"><div class="adm-h"><h3>學員與帳號</h3><div class="adm-tools"><input class="text-input" id="admQ" placeholder="搜尋帳號或名稱" aria-label="搜尋帳號或名稱"><select id="admSort" aria-label="排序方式"><option value="pct-asc">進度\uFF1A低到高</option><option value="pct-desc">進度\uFF1A高到低</option><option value="last">最近登入</option><option value="name">帳號名稱</option></select><button type="button" class="btn ghost" data-adm="refresh">\u21BB 重新整理</button><button type="button" class="btn ghost" data-adm="csv">\u2B07 匯出 CSV</button></div></div>'+
  '<div class="tblwrap"><table class="table adm-users"><thead><tr><th>帳號</th><th>身分</th><th>整體進度</th><th>LLM01 到 LLM10</th><th>最近登入</th><th>操作</th></tr></thead><tbody id="lgAdBody"></tbody></table></div>'+
  '<div class="lg-msg" id="lgAdMsg" role="status" aria-live="polite"></div>'+
- '<h3 class="mx-sub">新增帳號</h3><div class="lg-addrow"><div><label class="field-label" for="lgAddU">帳號</label><input class="text-input" id="lgAddU" maxlength="20" autocomplete="off"></div><div><label class="field-label" for="lgAddP">初始密碼</label><input class="text-input" id="lgAddP" maxlength="64" autocomplete="off"></div><div><label class="field-label" for="lgAddR">身分</label><select id="lgAddR"><option value="user">使用者</option><option value="admin">管理者</option></select></div><button class="btn primary" data-lgadd="1">新增</button></div><p class="muted adm-note">新增後會顯示一組\u300C復原碼\u300D\uFF0C只會出現一次\uFF0C請交給該使用者保存\uFF0C忘記密碼時可以自己重設\u3002</p></div>'+
+ '<h3 class="mx-sub">新增帳號</h3><div class="lg-addrow"><div><label class="field-label" for="lgAddU">帳號</label><input class="text-input" id="lgAddU" maxlength="20" autocomplete="off"></div><div><label class="field-label" for="lgAddP">初始密碼</label><input class="text-input" id="lgAddP" maxlength="64" autocomplete="off"></div><div><label class="field-label" for="lgAddR">身分</label><select id="lgAddR"><option value="user">使用者</option><option value="admin">管理者</option></select></div><button class="btn primary" data-lgadd="1">新增</button></div><p class="muted adm-note">使用者忘記密碼時\uFF0C可以在下方帳號列表按\u300C重設密碼\u300D幫他設定新密碼\u3002</p></div>'+
  '<div class="panel module-panel adm-panel"><div class="adm-h"><h3>系統狀態</h3><button type="button" class="btn ghost" data-adm="health">\u21BB 重新檢查</button></div><table class="table"><thead><tr><th>項目</th><th>用途</th><th>狀態</th></tr></thead><tbody>'+
  '<tr><td>後端 API\uFF08Guard.py\uFF09</td><td>登入\u3001帳號\u3001學習進度</td><td><span class="status warn" id="cmpApi">檢查中</span></td></tr>'+
  '<tr><td>AI 模型\uFF08Groq\uFF09</td><td>AI 助理與開放式題目評分</td><td><span class="status warn" id="cmpModel">檢查中</span></td></tr>'+
@@ -8975,7 +8975,7 @@ function buildAbout(){
     ["金鑰保管","模型的 API 金鑰只放在伺服器環境變數\uFF0C不會出現在前端或系統提示中",code(2)+"\uFF0F"+code(7)],
     ["錯誤訊息","登入失敗只回\u300C帳號或密碼不正確\u300D\uFF0C伺服器錯誤不回傳內部細節",code(2)+" 敏感資訊洩漏"],
     ["AI 回覆顯示","回覆先轉成純文字並跳脫特殊字元才顯示\uFF0C不直接當 HTML 執行",code(5)+" 不當輸出處理"],
-    ["帳號復原","註冊時給一次性復原碼\uFF0C同樣只存雜湊\uFF1B連續錯 5 次鎖定 10 分鐘","帳號安全"],
+    ["忘記密碼","由管理員在管理員中心重設\uFF0C不提供可被冒用的自助重設管道\uFF1B使用者登入後可自行修改密碼","帳號安全"],
     ["跨來源限制","可用 ALLOWED_ORIGINS 只允許自己的網域呼叫 API\uFF08CORS\uFF09","網站安全"]].map(function(r){return"<tr><th scope=\"row\">"+r[0]+"</th><td>"+r[1]+"</td><td><span class=\"xt-pill\">"+r[2]+"</span></td></tr>"}).join("")+
    '</tbody></table></div></div>'+
   '<div class="panel un-panel xt-panel"><div class="kb-eyebrow un-eye">REFERENCES \u00B7 參考資料</div><h2 class="un-title">內容來源</h2><ul class="xt-refs">'+
@@ -10935,6 +10935,42 @@ lgLogout=async function(){
 })();
 
 </script>
+<script id="loMain">
+/* ===== 登出加速 =====
+   原本登出會依序等三次後端回應\uFF08存進度 \u2192 存筆記 \u2192 登出\uFF09\uFF0C每次最多等 60 秒\uFF1B
+   Render 免費主機閒置後會休眠\uFF0C喚醒要 30\uFF5E60 秒\uFF0C所以按登出常常要等很久\u3002
+   現在改成\uFF1A只在有\u300C還沒存的變更\u300D時才送出儲存\uFF0C三個請求同時送出\uFF08keepalive\uFF0C頁面重整後仍會送完\uFF09\uFF0C
+   最多等 2.5 秒就直接登出回到首頁\u3002 */
+(function(){
+"use strict";
+if(typeof lgLogout!=="function")return;
+let busy=false;
+function send(method,path,body,token){
+  const h={"Content-Type":"application/json"};if(token)h["Authorization"]="Bearer "+token;
+  const opt={method:method,headers:h,body:body===undefined?undefined:JSON.stringify(body),keepalive:true};
+  /* keepalive 的內容上限約 64KB\uFF0C太大就改成一般請求 */
+  if(opt.body&&opt.body.length>60000)delete opt.keepalive;
+  return fetch(API_BASE+path,opt).catch(function(){});
+}
+lgLogout=async function(){
+  if(busy)return;busy=true;
+  document.querySelectorAll("[data-lglogout]").forEach(function(b){b.disabled=true;b.textContent="登出中\u2026"});
+  let token=null;try{const s=lgSession();token=s&&s.token}catch(e){}
+  const jobs=[];
+  try{
+    /* 進度\uFF1A有排定但還沒送出的儲存才送 */
+    if(eduT&&EDU_KEY&&eduReady){clearTimeout(eduT);eduT=null;jobs.push(send("PUT","/api/progress",{data:eduP},token))}
+    /* 筆記\uFF1A同上 */
+    if(ntT&&ntReady){clearTimeout(ntT);ntT=null;jobs.push(send("PUT","/api/notes",{data:ntData},token))}
+  }catch(e){}
+  if(token)jobs.push(send("POST","/api/auth/logout",undefined,token));
+  await Promise.race([Promise.all(jobs),new Promise(function(r){setTimeout(r,2500)})]);
+  try{window.sessionStorage.removeItem(LG_SES);window.sessionStorage.removeItem("llmguard.entered")}catch(e){}
+  lgReload();
+};
+})();
+
+</script>
 <style id="lpStyle2">
 /* ===== 30 秒重點卡 ===== */
 .lp-key{margin:16px 0 4px;padding:16px 18px;border-radius:22px;background:linear-gradient(135deg,color-mix(in srgb,var(--rc) 9%,#fff),#fff 60%);border:1.5px solid color-mix(in srgb,var(--rc) 25%,#fff)}
@@ -12167,6 +12203,42 @@ function watchLanding(){
 }
 watchLanding();
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",wrap);else wrap();
+})();
+
+</script>
+<style id="nrStyle">
+</style>
+<script id="nrMain">
+/* ===== 拿掉復原碼 =====
+   不再顯示\u300C請保存你的復原碼\u300D視窗\u3001不再有用復原碼重設密碼的表單\u3001帳號設定也不能產生復原碼\u3002
+   忘記密碼時\uFF0C請使用者聯絡管理員在\u300C管理員中心\u300D重設密碼\uFF08管理員中心原本就有這個功能\uFF09\u3002 */
+(function(){
+"use strict";
+const $=function(i){return document.getElementById(i)};
+const FORGOT="忘記密碼的話\uFF0C請聯絡網站管理員\uFF0C在\u300C管理員中心\u300D幫你重設密碼\u3002重設後用新密碼登入\uFF0C再到右上角帳號選單的\u300C帳號設定\u300D改成你自己的密碼\u3002";
+/* 1. 不再顯示復原碼視窗 */
+if(typeof lgShowRecovery==="function")lgShowRecovery=function(){};
+const rec=$("lgRec");if(rec)rec.remove();
+/* 2. 帳號設定\uFF1A拿掉\u300C復原碼\u300D區塊 */
+const pw=$("lgAcRecPw");if(pw){const sec=pw.closest(".lg-sec");if(sec){sec.hidden=true;sec.style.display="none"}}
+if(typeof lgAcRec==="function")lgAcRec=function(){};
+/* 3. \u300C忘記密碼\uFF1F\u300D不再打開復原碼表單\uFF0C改成說明要找管理員 */
+if(typeof lgSetMode==="function"){
+  const sm=lgSetMode;
+  lgSetMode=function(m){
+    if(m==="reset"){sm.call(this,"login");lgMsg(FORGOT,"ok");return}
+    const r=sm.apply(this,arguments);
+    const b=document.querySelector('#lgSwitch [data-lgmode="reset"]');
+    if(b){b.removeAttribute("data-lgmode");b.setAttribute("data-lgforgot","1")}
+    return r;
+  };
+}
+if(typeof lgReset==="function")lgReset=async function(){return{ok:false,msg:FORGOT}};
+document.addEventListener("click",function(e){
+  if(e.target&&e.target.closest&&e.target.closest("[data-lgforgot]")){e.preventDefault();if(typeof lgMsg==="function")lgMsg(FORGOT,"ok")}
+},true);
+/* 登入視窗如果已經開著\uFF0C套用一次 */
+try{if(typeof lgMode!=="undefined"&&typeof lgSetMode==="function")lgSetMode(lgMode==="reset"?"login":lgMode)}catch(e){}
 })();
 
 </script>
