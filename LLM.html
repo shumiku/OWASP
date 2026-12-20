@@ -12724,6 +12724,10 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 .lnt-kvx{margin:8px 0 0;font-size:13.5px;color:#4a5578;line-height:1.7}
 .ln-tok{cursor:default}
 @media (max-width:760px){.lnt-g{grid-template-columns:1fr}.lnt-intro{padding:14px}}
+.gl-pop .gl-ex{margin:8px 0 0;font-size:13.5px;line-height:1.7;color:#40496a;background:#f5f7fc;border-radius:8px;padding:6px 9px}
+.gl-pop .gl-ex span{display:inline-block;font-size:11.5px;font-weight:800;color:#0e7c66;background:#dcf5ee;border-radius:6px;padding:0 6px;margin-right:6px}
+.gl-pop .gl-ex[hidden]{display:none}
+@media (hover:hover) and (pointer:fine){.gl-t{cursor:help}}
 
 </style>
 <script id="tmMain">
@@ -12808,7 +12812,7 @@ try{if(typeof glRender==="function")glRender()}catch(e){}
 /* ---------- 2. 全站自動標註\uFF1A每個區塊裡\uFF0C每個名詞第一次出現時加上虛線底線 ---------- */
 const SKIP='a,button,label,summary,input,textarea,select,option,code,pre,kbd,svg,script,style,h1,h2,h3,h4,'+
   '[onclick],[role="button"],[role="tab"],[contenteditable],[aria-hidden="true"],[data-nogl],'+
-  '.gl-t,.gl-pop,.ln-path,.ln-head,.lab-b,.lab-log,#l1log,.ln-toks,.kv,.eyebrow,.chip,.mx-pill,.kb-code,.nav,.menu-grid,#glPanel,.risk-card,.gd2-pop,.gd2-mini';
+  '.gl-t,.gl-pop,.ln-path,.lab-b,.lab-log,#l1log,.ln-toks,.kv b,.eyebrow,.chip,.mx-pill,.kb-code,.nav,.menu-grid,#glPanel,.risk-card,.gd2-pop,.gd2-mini';
 const SCOPE='.kb-pane,.gd2,.gd3,.ln-card,.kb-card,.panel,.page';
 const NO_PAGE={admin:1};
 function pageOf(el){const p=el.closest&&el.closest(".page");return p?p.id:""}
@@ -12893,18 +12897,11 @@ const T={
 };
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function buildLearn(){
-  const L=document.getElementById("learn");if(!L||L.querySelector(".lnt"))return;
+  const L=document.getElementById("learn");if(!L||L.querySelector(".lnt-intro"))return;
   const path=L.querySelector(".ln-path");
   if(path)path.insertAdjacentHTML("beforebegin",
     '<div class="lnt-intro" data-nogl><div class="lnt-i-ic">💡</div><div><b>LLM 是什麼\uFF1F</b><p>LLM\uFF08大型語言模型\uFF09是讀過大量文字的 AI\uFF0C它會根據你給的文字\uFF0C<b>一個字一個字猜出最合理的下一個字</b>\uFF0C接起來就是回答\u3002ChatGPT\u3001Gemini\u3001Claude 都是\u3002它不是在查資料庫\uFF0C所以會說錯\uFF0C也可能被藏在文字裡的指令牽著走\uFF0C這就是這個網站要學的資安問題\u3002</p>'+
-    '<p class="lnt-tip">看到 <span class="gl-t gl-demo">虛線底線</span> 的名詞\uFF0C都可以點一下看白話解釋\uFF1B每堂課開頭也會先解釋這堂會用到的詞\u3002</p></div></div>');
-  [1,2,3,4].forEach(function(i){
-    const c=document.getElementById("ln"+i);if(!c)return;const h=c.querySelector(".ln-head");if(!h)return;
-    const list=T[i];
-    h.insertAdjacentHTML("afterend",'<details class="lnt" data-nogl open><summary>🔤 先看懂這堂課的名詞<small>'+list.length+' 個</small></summary><div class="lnt-g">'+
-      list.map(function(x){return '<div class="lnt-c"><div class="lnt-h"><b>'+esc(x[0])+'</b><small>'+esc(x[1])+'</small></div><p>'+esc(x[2])+'</p><p class="lnt-ex"><span>例子</span>'+esc(x[3])+'</p></div>'}).join("")+
-      '</div></details>');
-  });
+    '<p class="lnt-tip">把滑鼠移到有 <span class="gl-t gl-demo">虛線底線</span> 的名詞上\uFF0C就會出現白話解釋和例子\uFF08手機請點一下\uFF09\u3002</p></div></div>');
   /* Token 示範\uFF1A說明每個色塊是什麼 */
   const out=document.getElementById("lnTokOut");
   if(out&&!document.getElementById("lntCap"))out.insertAdjacentHTML("beforebegin",'<div class="lnt-cap" id="lntCap" data-nogl>👇 下面<b>每一個色塊就是 1 個 token</b>\uFF08\u2423 代表空格\uFF09\u3002把滑鼠移到色塊上\uFF0C可以看到它是第幾個 token\u3002</div>');
@@ -12923,7 +12920,73 @@ function fixGlNote(){
   if(p&&p.textContent.indexOf("風險頁面內文")>=0)p.innerHTML='LLM 資安常見名詞的白話解釋\u3002網站內文裡<span class="gl-t gl-demo">有虛線底線的詞</span>都可以點一下\uFF0C直接查看解釋\u3002';
 }
 
-function init(){buildLearn();tokTitles();fixGlNote();try{glRender()}catch(e){}start()}
+
+/* ---------- 4. 把入門課的白話說明與例子併進術語\uFF0C滑鼠移上去就看得到 ---------- */
+const MAPT={"LLM":"大型語言模型","Token":"詞元","分詞器":"分詞器","溫度":"溫度","幻覺":"幻覺","上下文":"上下文","system\uFF0Fuser\uFF0Fassistant":"訊息角色","系統提示":"系統提示","RAG":"檢索增強生成","嵌入\uFF0F向量資料庫":"嵌入","Agent":"代理人","工具呼叫":"工具呼叫"};
+function mergeLessons(){
+  Object.keys(T).forEach(function(k){T[k].forEach(function(x){
+    if(x[0]==="1K tokens"){
+      if(!GLOSSARY.some(function(g){return g.t==="1K tokens"}))GLOSSARY.push({t:"1K tokens",en:"token 的計費單位",r:[10],pg:["learn"],a:["1K tokens"],d:x[2],ex:x[3]});
+      return;
+    }
+    const g=GLOSSARY.find(function(g){return g.t===MAPT[x[0]]});if(!g)return;
+    g.d=x[2];g.ex=x[3];
+  })});
+  rebuild();
+}
+function popExtras(){
+  const d=document.getElementById("glPopD");
+  if(d&&!document.getElementById("glPopX"))d.insertAdjacentHTML("afterend",'<p class="gl-ex" id="glPopX" hidden></p>');
+  if(typeof glShow==="function"&&!glShow._x){
+    const o=glShow;
+    glShow=function(idx,el){
+      const r=o.apply(this,arguments);
+      const g=GLOSSARY[idx],x=document.getElementById("glPopX");
+      if(x){if(g&&g.ex){x.innerHTML='<span>例子</span>'+esc(g.ex);x.hidden=false}else{x.hidden=true;x.textContent=""}}
+      /* 例子讓視窗變高了\uFF0C重新確認不會超出畫面 */
+      const pop=document.getElementById("glPop");
+      if(pop&&!pop.hidden&&innerWidth>760&&el){
+        const rr=el.getBoundingClientRect(),h=pop.offsetHeight;let top=rr.bottom+8;
+        if(top+h>innerHeight-10)top=Math.max(10,rr.top-h-8);pop.style.top=top+"px";
+      }
+      return r;
+    };glShow._x=true;
+  }
+}
+/* 滑鼠移到名詞上就顯示解釋\uFF1B移開\uFF08而且沒有移進解釋框\uFF09就收起\u3002手機維持點一下\u3002 */
+function hover(){
+  const canHover=window.matchMedia&&matchMedia("(hover: hover) and (pointer: fine)").matches;
+  if(!canHover||hover._on)return;hover._on=true;
+  let tShow=null,tHide=null,src=null;
+  const pop=function(){return document.getElementById("glPop")};
+  function isOpen(){const p=pop();return p&&!p.hidden}
+  function term(t){return t&&t.closest?t.closest('.gl-t[data-gl]'):null}
+  function schedHide(){clearTimeout(tHide);tHide=setTimeout(function(){
+    const p=pop();if(p&&(p.matches(":hover")||p.contains(document.activeElement)))return;
+    if(src&&src.matches(":hover"))return;
+    glHide();src=null;
+  },220)}
+  document.addEventListener("mouseover",function(e){
+    const t=term(e.target);
+    if(t){clearTimeout(tHide);if(src===t&&isOpen())return;clearTimeout(tShow);
+      tShow=setTimeout(function(){src=t;glShow(+t.getAttribute("data-gl"),t)},isOpen()?60:180);return}
+    const p=pop();if(p&&p.contains(e.target)){clearTimeout(tHide);return}
+  });
+  document.addEventListener("mouseout",function(e){
+    const t=term(e.target),p=pop(),to=e.relatedTarget;
+    if(t){clearTimeout(tShow);if(to&&(t.contains(to)||(p&&p.contains(to))))return;if(isOpen())schedHide();return}
+    if(p&&p.contains(e.target)&&!(to&&(p.contains(to)||term(to))))schedHide();
+  });
+  /* 已經因為滑鼠移入而打開時\uFF0C點一下名詞不要把它關掉 */
+  window.addEventListener("click",function(e){
+    const t=term(e.target);if(!t)return;
+    if(isOpen()&&glCur===+t.getAttribute("data-gl")){e.preventDefault();e.stopPropagation();src=t}
+  },true);
+  /* 用鍵盤移到名詞上\uFF08Tab\uFF09也會顯示 */
+  document.addEventListener("focusin",function(e){const t=term(e.target);if(t&&!t.classList.contains("gl-demo")){src=t;glShow(+t.getAttribute("data-gl"),t)}});
+  document.addEventListener("focusout",function(e){const t=term(e.target),p=pop();if(t&&!(e.relatedTarget&&p&&p.contains(e.relatedTarget)))schedHide()});
+}
+function init(){mergeLessons();popExtras();hover();buildLearn();tokTitles();fixGlNote();try{glRender()}catch(e){}start()}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
 
