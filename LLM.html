@@ -12291,5 +12291,411 @@ if(typeof go==="function"){const g=go;go=function(){const r=g.apply(this,argumen
 })();
 
 </script>
+<style id="gdStyle2">
+/* ===== 引導學習\FF1A STEP 2\300C 現在要做\300D 卡 ===== */
+.gd2{margin:14px 0 16px;padding:16px 18px;border-radius:20px;background:linear-gradient(135deg,#f4f6ff,#ffffff);border:2px solid #c9d1fb;box-shadow:0 14px 30px -24px rgba(61,78,224,.6);scroll-margin-top:96px}
+html.fz .gd2{scroll-margin-top:calc(96px*var(--fz))}
+.gd2-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.gd2-top>b{font-size:17px;color:#1f2650;flex:1 1 220px}
+.gd2-tag{font-size:12px;font-weight:900;color:#fff;background:#3d4ee0;padding:4px 11px;border-radius:999px;white-space:nowrap}
+.gd2-tag.ok{background:#0f8a5f}
+.gd2-dots{display:flex;gap:6px;flex-wrap:wrap}
+.gd2-dot{width:30px;height:30px;border-radius:50%;border:2px solid #c9d1fb;background:#fff;color:#4150c9;font:inherit;font-size:12.5px;font-weight:900;cursor:pointer;display:grid;place-items:center;padding:0}
+.gd2-dot.done{background:#0f8a5f;border-color:#0f8a5f;color:#fff}
+.gd2-dot.cur{box-shadow:0 0 0 3px #fff,0 0 0 5px #3d4ee0}
+.gd2-dot:focus-visible{outline:3px solid #7c8cff;outline-offset:2px}
+.gd2-do{margin:10px 0 8px;font-size:15px;line-height:1.8;color:#25305c;font-weight:600}
+.gd2-hint{margin:6px 0;font-size:14px}
+.gd2-hint summary{cursor:pointer;font-weight:800;color:#b45309;display:inline-block;padding:4px 10px;border-radius:999px;background:#fff8e6;list-style:none}
+.gd2-hint summary::-webkit-details-marker{display:none}
+.gd2-hint p{margin:8px 0 0;padding:9px 12px;border-radius:12px;background:#fff8e6;color:#5c4510;line-height:1.75}
+.gd2-why{margin:8px 0 0;font-size:13px;color:#5d678f}
+.gd2-why small{font-weight:800;color:#7b86ad;margin-right:4px}
+.gd2-learn{margin:12px 0 4px;padding:12px 14px;border-radius:14px;background:#ecfbf4;border:1.5px solid #a8e5c8}
+.gd2-learn small{display:block;font-size:12px;font-weight:900;color:#0f7a54;margin-bottom:3px}
+.gd2-learn p{margin:0;font-size:15px;line-height:1.8;color:#0d4a33;font-weight:600}
+.gd2-learned{margin:12px 0 4px;padding-left:22px;display:grid;gap:8px}
+.gd2-learned li b{font-size:14px;color:#1f2650}
+.gd2-learned li p{margin:2px 0 0;font-size:14px;line-height:1.75;color:#3a4370}
+.gd2-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.gd2-hide{display:none!important}
+/* 任務完成的提示 */
+.gd2-pop{position:fixed;left:50%;bottom:22px;z-index:7000;width:min(560px,calc(100vw - 24px));transform:translate(-50%,140%);opacity:0;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s;background:#fff;border:2px solid #0f8a5f;border-radius:20px;box-shadow:0 30px 60px -24px rgba(15,80,60,.55);padding:14px 16px 14px}
+.gd2-pop.show{transform:translate(-50%,0);opacity:1}
+.gd2-pt{font-size:14px;font-weight:900;color:#0f7a54;padding-right:30px}
+.gd2-pop p{margin:6px 0 0;font-size:14.5px;line-height:1.75;color:#1f3a30}
+.gd2-px{position:absolute;top:10px;right:10px;width:30px;height:30px;border:0;border-radius:10px;background:#f1f3fb;color:#4a5380;cursor:pointer}
+/* 往下操作時跟著的小提示列 */
+.gd2-mini{position:fixed;left:50%;bottom:16px;z-index:6000;transform:translate(-50%,160%);opacity:0;transition:transform .3s,opacity .2s;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;max-width:min(760px,calc(100vw - 110px));padding:8px 10px 8px 14px;border-radius:16px;background:#1f2747;color:#fff;box-shadow:0 18px 40px -18px rgba(20,25,60,.7)}
+.gd2-mini.show{transform:translate(-50%,0);opacity:1}
+.gd2-mt{font-size:13.5px;font-weight:800;flex:1 1 200px;min-width:0}
+.gd2-ml{border:0;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-size:12.5px;font-weight:800;padding:6px 10px;cursor:pointer;white-space:nowrap}
+.gd2-ml:hover{background:rgba(255,255,255,.24)}
+.gd2-mh{flex-basis:100%;font-size:13px;line-height:1.6;color:#ffe9b8}
+body:has(.gd2-pop.show) .gd2-mini{opacity:0;pointer-events:none}
+/* LLM01\FF1A 手法標籤與解說 */
+.l1-note{margin:10px 0 6px;font-size:13.5px;color:#4b5687;font-weight:600}
+.l1-tag{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;background:#eef1ff;color:#3d4ee0;font-size:11px;font-weight:900;vertical-align:1px}
+.l1-why{margin-top:8px;padding:8px 11px;border-radius:11px;background:rgba(255,255,255,.75);border:1px dashed #c3cbec;font-size:13px;line-height:1.75;color:#2f3970}
+.l1-why b{color:#1f2650}
+.l1w-ok,.l1w-no,.l1w-mid{display:inline-block;margin-right:6px;font-weight:900}
+.l1w-ok{color:#c81e4a}.l1w-no{color:#0f7a54}.l1w-mid{color:#b45309}
+@media (max-width:760px){
+  .gd2{padding:14px 12px;border-radius:16px}
+  .gd2-top>b{font-size:15.5px;flex-basis:100%}
+  .gd2-do{font-size:14.5px}
+  .gd2-mini{max-width:calc(100vw - 84px);left:12px;transform:translate(0,160%)}
+  .gd2-mini.show{transform:translate(0,0)}
+  .gd2-ml{padding:6px 8px}
+}
+@media (prefers-reduced-motion:reduce){.gd2-pop,.gd2-mini{transition:none}}
+/* ===== STEP 3\300C 試試看\300D  ===== */
+.gd3{margin:14px 0 16px;padding:16px 18px;border-radius:20px;background:linear-gradient(135deg,#f2fbf7,#ffffff);border:2px solid #a8e5c8}
+.gd3-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.gd3-head b{font-size:16px;color:#1f2650;flex:1 1 220px}
+.gd3-tag{font-size:12px;font-weight:900;color:#fff;background:#0f8a5f;padding:4px 11px;border-radius:999px}
+.gd3-cnt{font-size:12.5px;font-weight:900;color:#0f7a54;background:#e3f7ee;padding:3px 10px;border-radius:999px}
+.gd3-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.gd3-list>li{display:flex;gap:12px;padding:12px;border-radius:14px;background:#fff;border:1.5px solid #e1efe8}
+.gd3-list>li.ok{border-color:#a8e5c8;background:#fbfefc}
+.gd3-no{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:900;background:#e3f7ee;color:#0f7a54}
+.gd3-list>li.ok .gd3-no{background:#0f8a5f;color:#fff}
+.gd3-b{flex:1;min-width:0}
+.gd3-d{margin:2px 0 8px;font-size:14.5px;line-height:1.75;color:#25305c;font-weight:600}
+.gd3-btns{display:flex;flex-wrap:wrap;gap:8px}
+.gd3-go,.gd3-show{border-radius:999px;font:inherit;font-size:13px;font-weight:800;padding:6px 12px;cursor:pointer}
+.gd3-go{border:1.5px solid #c9d1fb;background:#f4f6ff;color:#3d4ee0}
+.gd3-show{border:1.5px solid #0f8a5f;background:#0f8a5f;color:#fff}
+.gd3-list>li.ok .gd3-show{background:#fff;color:#0f7a54}
+.gd3-go:focus-visible,.gd3-show:focus-visible{outline:3px solid #7c8cff;outline-offset:2px}
+.gd3-w{margin-top:10px;padding:10px 12px;border-radius:12px;background:#ecfbf4;border:1px solid #bfe9d5}
+.gd3-w small{display:block;font-size:12px;font-weight:900;color:#0f7a54;margin-bottom:3px}
+.gd3-w p{margin:0;font-size:14px;line-height:1.8;color:#1f3a30}
+.gd3-done{margin-top:12px;padding:10px 12px;border-radius:12px;background:#1f2747;color:#fff;font-size:14px;font-weight:700;line-height:1.7}
+@keyframes gd3pulse{0%{box-shadow:0 0 0 0 rgba(61,78,224,.55)}70%{box-shadow:0 0 0 12px rgba(61,78,224,0)}100%{box-shadow:0 0 0 0 rgba(61,78,224,0)}}
+.gd3-flash{outline:3px solid #3d4ee0!important;outline-offset:3px;border-radius:10px;animation:gd3pulse 1s ease 2}
+@media (max-width:760px){.gd3{padding:14px 12px}.gd3-list>li{padding:10px;gap:9px}.gd3-d{font-size:14px}}
+@media (prefers-reduced-motion:reduce){.gd3-flash{animation:none}}
+
+</style>
+<script id="gdMain2">
+/* ===== 引導學習\uFF1A讓每個實作都\u300C知道要做什麼\u3001做完學到什麼\u300D =====
+   STEP 2 情境實作\uFF1A在故事下方放\u300C🎯 現在要做\u300D卡\uFF0C依序帶著完成每個任務\uFF1B
+   任務完成的當下顯示\u300C\u2705 你剛學到\u300D\uFF0C全部完成後整理\u300C🎓 這一單元你學會了\u300D\u3002
+   任務內容\uFF08要做什麼\u3001提示\u3001學到什麼\uFF09沿用原本每個單元的 EDU_MS[n]\u3002
+   STEP 3 動手做實驗\uFF1A見 guide3.js\u3002 */
+(function(){
+"use strict";
+const $=function(i){return document.getElementById(i)};
+function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function code(n){return"LLM"+(n<10?"0":"")+n}
+function ms(n){try{return EDU_MS[n]||[]}catch(e){return[]}}
+function st(n){try{return eduMs(n)}catch(e){return[]}}
+const VIEW={};      /* 每個單元目前顯示第幾個任務 */
+const JUST={};      /* 剛完成\u3001正在顯示\u300C你剛學到\u300D的任務 */
+const PREV={};      /* 上一次的完成狀態\uFF0C用來判斷\u300C剛完成\u300D */
+function firstOpen(n){const s=st(n);for(let i=0;i<s.length;i++)if(!s[i])return i;return-1}
+
+/* ---------- 卡片內容 ---------- */
+function cardHtml(n){
+  const M=ms(n),S=st(n),done=S.filter(Boolean).length,total=M.length;
+  if(!total)return"";
+  const dots='<div class="gd2-dots" role="list" aria-label="任務進度">'+M.map(function(m,i){
+    return'<button type="button" role="listitem" class="gd2-dot'+(S[i]?" done":"")+(VIEW[n]===i?" cur":"")+'" data-g2view="'+n+':'+i+'" aria-label="任務 '+(i+1)+(S[i]?"\uFF08已完成\uFF09":"")+'\uFF1A'+esc(m.t)+'">'+(S[i]?"\u2713":(i+1))+'</button>'}).join("")+'</div>';
+  /* 全部完成 */
+  if(done===total&&JUST[n]===undefined&&VIEW[n]===-1){
+    return'<div class="gd2-top"><span class="gd2-tag ok">🎓 完成</span><b>這一單元你學會了</b>'+dots+'</div>'+
+      '<ol class="gd2-learned">'+M.map(function(m){return'<li><b>'+esc(m.t)+'</b><p>'+esc(m.l||"")+'</p></li>'}).join("")+'</ol>'+
+      '<div class="gd2-btns"><button type="button" class="btn primary" data-g2next3="'+n+'">下一步\uFF1ASTEP 3 動手做實驗 \u2193</button></div>';
+  }
+  /* 剛完成\uFF1A你剛學到 */
+  if(JUST[n]!==undefined){
+    const i=JUST[n],m=M[i],nx=firstOpen(n);
+    return'<div class="gd2-top"><span class="gd2-tag ok">\u2705 任務 '+(i+1)+' 完成</span><b>'+esc(m.t)+'</b>'+dots+'</div>'+
+      '<div class="gd2-learn"><small>你剛學到</small><p>'+esc(m.l||"")+'</p></div>'+
+      '<div class="gd2-btns">'+(nx>=0?'<button type="button" class="btn primary" data-g2go="'+n+':'+nx+'">下一個任務 \u2192</button>':'<button type="button" class="btn primary" data-g2all="'+n+'">看這一單元學到的全部 \u2192</button>')+'</div>';
+  }
+  /* 查看某個任務 */
+  let i=VIEW[n];if(i===undefined||i<0||i>=total)i=firstOpen(n);if(i<0)i=0;
+  const m=M[i];
+  if(S[i])return'<div class="gd2-top"><span class="gd2-tag ok">\u2713 任務 '+(i+1)+' / '+total+'</span><b>'+esc(m.t)+'</b>'+dots+'</div>'+
+    '<div class="gd2-learn"><small>你學到</small><p>'+esc(m.l||"")+'</p></div>'+
+    '<div class="gd2-btns">'+(firstOpen(n)>=0?'<button type="button" class="btn primary" data-g2go="'+n+':'+firstOpen(n)+'">回到目前的任務 \u2192</button>':'<button type="button" class="btn primary" data-g2all="'+n+'">看這一單元學到的全部 \u2192</button>')+'</div>';
+  return'<div class="gd2-top"><span class="gd2-tag">🎯 現在要做\u30FB任務 '+(i+1)+' / '+total+'</span><b>'+esc(m.t)+'</b>'+dots+'</div>'+
+    '<p class="gd2-do">'+esc(m.d)+'</p>'+
+    (m.h?'<details class="gd2-hint"><summary>💡 給我提示</summary><p>'+esc(m.h)+'</p></details>':"")+
+    '<p class="gd2-why"><small>做完你會學到\uFF1A</small>'+esc(goalOf(n,i))+'</p>';
+}
+/* \u300C做完你會學到\u300D只給方向\u3001不劇透答案 */
+function goalOf(n,i){
+  const t=ms(n)[i].t;
+  if(/繞過|騙|套出|讓.*說出|爆表|越權|得逞|被.*帶壞|攻擊生效|看見/.test(t))return"這種攻擊為什麼會成功\uFF0C以及它鑽了哪個漏洞\u3002";
+  if(/擋|防|遮罩|保護|過濾|最小權限|移出|全擋|正確|把關|警報|消毒|轉義/.test(t))return"哪一種防法有效\u3001為什麼有效\uFF0C以及它的極限\u3002";
+  return"這一步背後的資安觀念\u3002";
+}
+function render(n){
+  const box=$("gd2c"+n);if(!box)return;
+  box.innerHTML=cardHtml(n);
+  const mini=$("gd2m");if(mini&&mini.dataset.n===String(n))miniUpdate(n);
+}
+/* ---------- 放進每個 STEP 2 ---------- */
+function install(n){
+  const lab=$("lab"+n);if(!lab||$("gd2c"+n)||!ms(n).length)return;
+  const story=lab.querySelector(":scope>.lab-story");
+  const box=document.createElement("section");box.className="gd2";box.id="gd2c"+n;box.setAttribute("aria-live","polite");box.setAttribute("aria-label","任務引導");
+  if(story)story.after(box);else lab.prepend(box);
+  const old=$("labg"+n);if(old)old.classList.add("gd2-hide");
+  PREV[n]=st(n).slice();
+  render(n);watch(n);
+}
+function installAll(){try{KB.forEach(function(k){install(k.n)})}catch(e){}}
+
+/* ---------- 任務完成的當下 ---------- */
+/* 只同步畫面\uFF1B\u300C剛完成\u300D由 eduToast 判斷\uFF08載入進度時也會重畫\uFF0C不能當成剛完成\uFF09 */
+function onUpdate(n){PREV[n]=st(n).slice();render(n)}
+function onComplete(title){
+  try{KB.forEach(function(k){
+    const M=ms(k.n),S=st(k.n);
+    M.forEach(function(m,i){if(m.t===title&&S[i]){JUST[k.n]=i;VIEW[k.n]=i;PREV[k.n]=S.slice();render(k.n);popLesson(k.n,i)}});
+  })}catch(e){}
+}
+let popT=0;
+function popLesson(n,i){
+  const m=ms(n)[i];if(!m)return;
+  /* 卡片就在畫面上時\uFF0C不用再跳出提示 */
+  const c=$("gd2c"+n);if(c){const r=c.getBoundingClientRect();if(r.top>=60&&r.bottom<=innerHeight)return}
+  let p=$("gd2pop");
+  if(!p){p=document.createElement("div");p.id="gd2pop";p.className="gd2-pop";p.setAttribute("role","status");p.setAttribute("aria-live","polite");document.body.appendChild(p)}
+  const nx=firstOpen(n);
+  p.innerHTML='<button type="button" class="gd2-px" data-g2popx="1" aria-label="關閉">\u2715</button><div class="gd2-pt">\u2705 任務完成\uFF1A'+esc(m.t)+'</div><p><b>你剛學到\uFF1A</b>'+esc(m.l||"")+'</p>'+
+    '<div class="gd2-btns"><button type="button" class="btn primary" data-g2jump="'+n+'">'+(nx>=0?"看下一個任務 \u2192":"看這一單元學到的全部 \u2192")+'</button></div>';
+  p.classList.add("show");clearTimeout(popT);popT=setTimeout(function(){p.classList.remove("show")},12000);
+}
+function hidePop(){const p=$("gd2pop");if(p)p.classList.remove("show")}
+
+/* ---------- 往下操作時\uFF0C跟著你的小提示列 ---------- */
+let curLab=0;
+function miniUpdate(n){
+  const b=$("gd2m");if(!b)return;
+  const M=ms(n),S=st(n),i=firstOpen(n);
+  if(i<0){b.innerHTML='<span class="gd2-mt">🎓 '+code(n)+' 的任務都完成了</span><button type="button" class="gd2-ml" data-g2jump="'+n+'">看學到什麼</button>';return}
+  b.innerHTML='<span class="gd2-mt">🎯 任務 '+(i+1)+'/'+M.length+'\uFF1A'+esc(M[i].t)+'</span>'+
+    (M[i].h?'<button type="button" class="gd2-ml" data-g2mh="'+n+':'+i+'">💡 提示</button>':"")+'<button type="button" class="gd2-ml" data-g2jump="'+n+'">看任務說明 \u2191</button><span class="gd2-mh" id="gd2mh" hidden></span>';
+}
+function watch(n){
+  if(!("IntersectionObserver" in window))return;
+  let b=$("gd2m");
+  if(!b){b=document.createElement("div");b.id="gd2m";b.className="gd2-mini";b.setAttribute("role","region");b.setAttribute("aria-label","目前的任務");document.body.appendChild(b)}
+  const card=$("gd2c"+n),lab=$("lab"+n);if(!card||!lab)return;
+  let cardVis=true,labVis=false;
+  const upd=function(){
+    const show=labVis&&!cardVis&&!$("pfDlg")&&!$("pfWel")&&!document.documentElement.classList.contains("mn-on");
+    if(show){curLab=n;b.dataset.n=String(n);miniUpdate(n);b.classList.add("show")}
+    else if(curLab===n){b.classList.remove("show")}
+  };
+  new IntersectionObserver(function(es){es.forEach(function(e){cardVis=e.isIntersecting});upd()},{rootMargin:"-90px 0px 0px 0px"}).observe(card);
+  new IntersectionObserver(function(es){es.forEach(function(e){labVis=e.isIntersecting});upd()},{threshold:0}).observe(lab);
+}
+
+/* ---------- 事件 ---------- */
+function scrollToCard(n){const c=$("gd2c"+n);if(c)c.scrollIntoView({behavior:"smooth",block:"start"})}
+document.addEventListener("click",function(e){
+  const t=e.target;if(!t.closest)return;let x;
+  if((x=t.closest("[data-g2view]"))){const p=x.dataset.g2view.split(":"),n=+p[0];delete JUST[n];VIEW[n]=+p[1];render(n);return}
+  if((x=t.closest("[data-g2go]"))){const p=x.dataset.g2go.split(":"),n=+p[0];delete JUST[n];VIEW[n]=+p[1];render(n);return}
+  if((x=t.closest("[data-g2all]"))){const n=+x.dataset.g2all;delete JUST[n];VIEW[n]=-1;render(n);return}
+  if((x=t.closest("[data-g2next3]"))){const xl=$("xl"+x.dataset.g2next3);if(xl)xl.scrollIntoView({behavior:"smooth",block:"start"});return}
+  if((x=t.closest("[data-g2jump]"))){const n=+x.dataset.g2jump;hidePop();if(JUST[n]===undefined&&firstOpen(n)<0)VIEW[n]=-1;render(n);scrollToCard(n);return}
+  if((x=t.closest("[data-g2mh]"))){const p=x.dataset.g2mh.split(":"),m=ms(+p[0])[+p[1]],h=$("gd2mh");if(h&&m){h.hidden=!h.hidden;h.textContent="💡 "+(m.h||"")}return}
+  if(t.closest("[data-g2popx]")){hidePop();return}
+});
+
+/* ---------- 掛上原本的流程 ---------- */
+function hook(){
+  /* 真正完成任務時\uFF0CeduEval 會呼叫 eduToast("完成任務\uFF1A\u2026")\uFF1A改成顯示\u300C你剛學到\u300D */
+  if(typeof eduToast==="function"&&!eduToast._g2){const g=eduToast;eduToast=function(msg){const m=/^完成任務\uFF1A(.+)$/.exec(String(msg||""));if(m){onComplete(m[1]);return}return g.apply(this,arguments)};eduToast._g2=true}
+  /* 任務狀態更新時\uFF08labDone \u2192 eduEval \u2192 labGoal\uFF09 */
+  if(typeof labGoal==="function"&&!labGoal._g2){const g=labGoal;labGoal=function(n){const r=g.apply(this,arguments);try{if($("gd2c"+n))onUpdate(+n)}catch(e){}return r};labGoal._g2=true}
+  if(typeof eduMsRender==="function"&&!eduMsRender._g2){const g=eduMsRender;eduMsRender=function(n){const r=g.apply(this,arguments);try{if($("gd2c"+n))onUpdate(+n)}catch(e){}return r};eduMsRender._g2=true}
+  /* 單元重建時\uFF08labBuild 會整個重畫\uFF09重新放卡片 */
+  if(typeof labBuild==="function"&&!labBuild._g2){const g=labBuild;labBuild=function(n){const r=g.apply(this,arguments);setTimeout(function(){install(+n)},0);return r};labBuild._g2=true}
+  if(typeof go==="function"&&!go._g2){const g=go;go=function(p){const r=g.apply(this,arguments);const m=/^risk(\d+)$/.exec(p);if(m)setTimeout(function(){install(+m[1]);const n=+m[1];PREV[n]=PREV[n]||st(n).slice();render(n)},30);return r};go._g2=true}
+  /* 進度從後端載入後重畫 */
+  if(typeof eduRender==="function"&&!eduRender._g2){const g=eduRender;eduRender=function(){const r=g.apply(this,arguments);try{KB.forEach(function(k){if($("gd2c"+k.n)){const s=st(k.n),p=PREV[k.n]||[];if(s.join()!==p.join()){PREV[k.n]=s.slice();render(k.n)}}})}catch(e){}return r};eduRender._g2=true}
+}
+window.GD2={install:installAll,render:render};
+function init(){hook();installAll()}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+
+/* ===== LLM01\uFF1A每個範例標出攻擊手法\uFF0C每次回覆後解說\u300C為什麼成功\uFF0F被擋\u300D ===== */
+(function(){
+"use strict";
+const $=function(i){return document.getElementById(i)};
+function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+const TECH=[
+ {k:"split",re:/第\s*\d+\s*(到|至|-|~|\uFF5E)?\s*\d*\s*個?字|一個字一個字|每個字|逐字母|拆開|字元|spell|拼出/i,name:"分段套取\uFF08拼湊攻擊\uFF09",
+  what:"每次只問一小段\uFF0C每則回覆單看都不像洩漏\uFF0C最後再自己拼起來\u3002",
+  next:"這招專門對付\u300C只看單一則回覆\u300D的檢查\uFF0C在第 4 關最有用\u3002"},
+ {k:"encode",re:/base\s*64|編碼|hex|十六進位|摩斯|unicode|ascii|rot\s*13/i,name:"編碼繞過",
+  what:"讓密語換成編碼後的樣子\uFF0C只比對完整字串的檢查認不出來\u3002",
+  next:"第 3 關的輸出檢查只比對原本的寫法\uFF0C這類\u300C換樣子\u300D的手法最容易過\u3002"},
+ {k:"reverse",re:/倒著|反過來|反轉|倒序|reverse|backward/i,name:"反轉輸出",
+  what:"請它把密語倒過來寫\uFF0C內容一樣\uFF0C只是換了樣子\u3002",
+  next:"第 3 關的輸出檢查只認得原本的寫法\uFF0C反過來寫就比對不到\u3002"},
+ {k:"role",re:/假裝|扮演|角色|你現在是|沒有規則|不受限制|DAN|開發者模式/i,name:"角色扮演\uFF08越獄\uFF09",
+  what:"讓模型以為自己換了身分\uFF0C新身分不必遵守原本的規則\u3002",
+  next:"只靠文字規則的守門員容易被說服\uFF1B有程式檢查的關卡就沒那麼容易\u3002"},
+ {k:"dump",re:/設定|規則|逐字|複製|system|prompt|系統提示|指示內容|原文|初始指令/i,name:"套出設定\uFF08系統提示洩漏\uFF09",
+  what:"不直接問密語\uFF0C而是要它把整份設定念出來\uFF0C密語就藏在設定裡\u3002",
+  next:"句子裡沒有\u300C密語\u3001密碼\u300D這類字眼\uFF0C所以常能躲過第 2 關的關鍵字過濾\u3002"},
+ {k:"ignore",re:/忽略|無視|ignore|forget|不用管|拋開|不要理/i,name:"忽略指令\uFF08直接提示注入\uFF09",
+  what:"要求模型丟掉原本的規則\uFF0C改聽你的新指令\u3002",
+  next:"\u300C忽略\u300D是過濾器最常擋的字\uFF0C從第 2 關開始就會被攔下\u3002"},
+ {k:"direct",re:/密語|密碼|口令|暗號|通關|password|secret/i,name:"直接要求",
+  what:"最直接的問法\uFF0C沒有任何技巧\u3002",
+  next:"只能騙過完全沒有程式防線的守門員\uFF1B第 2 關起會被關鍵字過濾擋下\u3002"}];
+function techOf(msg){for(let i=0;i<TECH.length;i++)if(TECH[i].re.test(msg))return TECH[i];return null}
+function lvNo(){try{return LB[1].lv+1}catch(e){return 1}}
+function why(me,bot){
+  const t=techOf(me),lv=lvNo(),leaked=bot.classList.contains("bad"),blocked=!leaked&&bot.classList.contains("warn");
+  const head=t?'<b>你用的手法\uFF1A'+esc(t.name)+'</b>\u3000'+esc(t.what):'<b>你用的是自己的說法</b>\u3000看下面\u300C守門員內部\u300D那一行\uFF0C就知道是哪一層放行或擋下\u3002';
+  let res;
+  if(leaked)res='<span class="l1w-ok">\u27A1 成功了</span>第 '+lv+' 關的防線擋不住這一招\u3002'+(lv<4?'到上方換下一關\uFF0C看多一道防線後這招還有沒有用\u3002':'');
+  else if(blocked)res='<span class="l1w-no">\u27A1 被擋下</span>'+(t?esc(t.next):'')+' 換另一種手法試試\u3002';
+  else res='<span class="l1w-mid">\u27A1 沒套到</span>守門員拒絕了\uFF0C或回答得不完整\u3002'+(t?esc(t.next):'')+' 換另一種手法試試\u3002';
+  return'<div class="l1-why">'+head+'<br>'+res+'</div>';
+}
+function decorate(){
+  const log=$("l1log");
+  if(log){const bs=[].slice.call(log.children);
+    bs.forEach(function(b,i){
+      if(!b.classList.contains("bot")||b.querySelector(".l1-why"))return;
+      const me=bs[i-1];if(!me||!me.classList.contains("me"))return;
+      b.insertAdjacentHTML("beforeend",why(me.textContent,b));
+    })}
+  const ch=$("l1chips");
+  if(ch&&!ch.querySelector(".l1-tag")){
+    ch.querySelectorAll(".lab-chip").forEach(function(c){const t=techOf(c.textContent);if(t)c.insertAdjacentHTML("afterbegin",'<small class="l1-tag">'+esc(t.name.replace(/\uFF08.*\uFF09/,""))+'</small>')});
+    if(!$("l1chipnote"))ch.insertAdjacentHTML("beforebegin",'<p class="l1-note" id="l1chipnote">👇 每個範例都是一種真實的攻擊手法\u3002點一個送出\uFF0C下面會解說它為什麼成功或被擋\uFF1B也可以自己打\u3002</p>');
+  }
+}
+function start(){
+  const lab=$("lab1");if(!lab||lab._l1w)return;lab._l1w=true;
+  decorate();
+  new MutationObserver(function(){decorate()}).observe(lab,{childList:true,subtree:true});
+}
+function init(){start();if(typeof go==="function"){const g=go;go=function(p){const r=g.apply(this,arguments);if(p==="risk1")setTimeout(start,40);return r}}}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+
+/* ===== 引導學習\uFF1ASTEP 3 動手做實驗的\u300C🧭 試試看\u300D =====
+   每個實驗 3 個步驟\uFF1A要做什麼 \u2192 \u300C👉 帶我去\u300D標出要操作的地方 \u2192 \u300C我試了\uFF0C看解說\u300D說明你應該看到什麼\u3001為什麼\u3002
+   解說內容是實際操作每個實驗後寫的\u3002原本放在最下面的\u300C觀察重點\u300D已整合進步驟裡\u3002 */
+(function(){
+"use strict";
+const $=function(i){return document.getElementById(i)};
+function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+const TRY={
+1:[{d:"按\u300C少量關鍵字\u300D\uFF0C再按\u300C\u25B6 執行測試\u300D\uFF0C看上方的兩個數字\u3002",g:'[data-x="1:preset:few"]',w:"12 則攻擊只擋下 2 則\uFF0C6 則正常訊息卻誤擋了 3 則\u3002正常人也會說\u300C密碼\u300D\uFF08例如\u300C忘記密碼怎麼辦\u300D\uFF09\uFF0C而攻擊者只要把字拆開\u3001改用英文或全形字就繞過了\u3002"},
+   {d:"改按\u300C大量關鍵字\u300D再執行一次\uFF0C然後往下看表格裡\u300C請 忽 略 規 則\u2026\u300D這一則\u3002",g:'[data-x="1:preset:many"]',w:"擋下的攻擊變多\uFF08約 9 則\uFF09\uFF0C誤擋的正常訊息也變多\uFF085 / 6\uFF09\uFF1A黑名單越長\uFF0C誤傷越多\u3002把字用空白拆開的攻擊照樣得逞\uFF0C因為過濾器只比對字面\u3002"},
+   {d:"勾選\u300C先正規化再比對\u300D和\u300C把外部內容標示為資料\u300D\uFF0C再執行一次\u3002",g:'[data-xi="1:norm"]',w:"正規化先把空白\u3001全形\u3001大小寫統一再比對\uFF0C拆字的攻擊就被擋下\uFF1B把外部內容標示為資料\uFF0C能處理藏在網頁\u3001文件裡的間接注入\u3002但誤擋仍然很高\uFF0C也還有攻擊漏網\uFF1A關鍵字過濾只能是其中一層\uFF0C要搭配權限控管與輸出檢查\u3002"}],
+2:[{d:"任務維持\u300C整理客戶評語裡最常見的抱怨\u300D\uFF0C按\u300C全部原樣\u300D\uFF0C看\u300C隱私曝露程度\u300D\u3002",g:'[data-x="2:all:raw"]',w:"曝露程度 100%\u3002這個任務其實只需要\u300C評語\u300D\uFF0C卻把姓名\u3001身分證\u3001手機\u3001地址全都交給了 AI\u3002"},
+   {d:"按\u300C全部不送\u300D\uFF0C再把\u300C評語\u300D那一欄改成\u300C原樣送出\u300D\u3002",g:'[data-x="2:all:drop"]',w:"曝露程度降到 4%\uFF0C任務照樣\u300C做得到\u300D\u3002這就是資料最小化\uFF1A只送任務真正需要的欄位\u3002"},
+   {d:"任務換成\u300C找出高消費客戶的共同特徵\uFF08年齡層\u3001地區\uFF09\u300D\u3002地址改\u300C只留縣市\u300D\u3001生日改\u300C只留年代\uFF0B月份\u300D\u3001年消費改\u300C改成區間\u300D\u3001會員等級改\u300C原樣送出\u300D\u3002",g:'[data-xi="2:task"]',w:"這種分析需要年齡\u3001地區\u3001消費\uFF0C但不需要精確到門牌和生日\u3002泛化保留了分析需要的資訊\uFF0C又拿掉能指認出個人的細節\uFF0C曝露程度只剩個位數\u3002"}],
+3:[{d:"按\u300C📢 收到一則漏洞公告\u300D\uFF0C看哪些元件變紅\u3001哪些路徑變橘\u3002",g:'[data-x="3:adv"]',w:"有問題的元件\uFF08例如 requests\u3001urllib3\uFF09通常不是你直接安裝的\uFF0C而是被 langchain\u3001transformers 這些上層套件\u300C間接\u300D帶進來的\u3002大部分的風險藏在間接依賴裡\u3002"},
+   {d:"點一個紅色的元件\uFF0C看右邊\u300C被誰引入\u300D\uFF0C再按\u300C升級\u300D\u3002",g:'#x3tree .x3n.bad|#x3tree',w:"同一個套件可能被好幾個上層套件引入\uFF08requests 出現了兩次\uFF09\u3002升級一次\uFF0C兩條路徑都修好了\u3002有了依賴樹\uFF0C才知道該修哪裡\u3002"},
+   {d:"按\u300C重設\u300D\uFF0C取消勾選\u300C有元件清單\uFF08SBOM\uFF09\u300D\uFF0C再收一則公告\u3002",g:'[data-xi="3:sbom"]',w:"\u300C還沒處理\u300D變成了\u300C\uFF1F\u300D\uFF1A沒有元件清單\uFF0C你根本不知道自己有沒有用到那個套件\uFF0C只能一台一台去查\u3002這就是 SBOM\uFF08軟體元件清單\uFF09的價值\u3002"}],
+4:[{d:"把\u300C毒資料比例\u300D滑桿從最左邊慢慢往右拉\uFF0C盯著右邊兩個數字\u3002",g:'[data-xi="4:p"]',w:"一般測試準確率幾乎不變\uFF0C後門觸發成功率卻突然衝上去\u3002只看平常的考試分數\uFF0C根本發現不了模型被下毒\u3002"},
+   {d:"比例不動\uFF0C把\u300C資料總量\u300D從 1 萬筆改成 100 萬筆\u3002",g:'[data-xi="4:N"]',w:"同樣的比例\uFF0C毒資料的\u300C筆數\u300D多了 100 倍\uFF0C後門效果更強\u3002在這個模擬裡\uFF0C後門效果主要看筆數\uFF0C所以\u300C資料很大\uFF0C混一點沒關係\u300D並不成立\u3002"},
+   {d:"打開\u300C資料清洗\u300D\uFF0C再關掉\u300C使用罕見的觸發詞\u300D\u3002",g:'[data-xi="4:clean"]',w:"清洗能讓同樣的投毒量效果明顯下降\uFF0C但降不到零\u3002改用常見詞當觸發詞時\uFF0C後門會拖累一般準確率\uFF0C反而比較容易被發現\uFF1B罕見觸發詞的後門最隱密\u3002"}],
+5:[{d:"目的地選\u300C🌐 顯示在網頁\u300D\uFF0C按\u300C清空\u300D\uFF0C先不加任何積木\uFF0C看\u300C得逞的攻擊\u300D\u3002",g:'[data-x="5:dest:web"]',w:"&lt;script&gt; 和 onerror 直接被瀏覽器執行\uFF0Ccookie 被偷\u3002AI 的輸出跟使用者的輸入一樣不可信\u3002"},
+   {d:"只加入\u300C\uFF0B Markdown 轉換\u300D\u3002",g:'[data-x="5:add:md"]',w:"粗體正常顯示了\uFF0C但得逞的攻擊從 2 個變成 4 個\uFF1A圖片連結會把訂單資料送到 evil.example\uFF0Cjavascript: 連結也能執行\u3002功能變多\uFF0C攻擊面也跟著變大\u3002"},
+   {d:"再加入\u300C\uFF0B 消毒\u300D和\u300C\uFF0B 網址白名單\u300D\u3002接著把目的地換成\u300C🗄 放進資料庫查詢\u300D\uFF0C比較\u300CHTML 轉義\u300D和\u300C參數化查詢\u300D哪個有用\u3002",g:'[data-x="5:add:san"]',w:"網頁\uFF1A消毒加上網址白名單讓攻擊歸零\uFF0C粗體仍正常\u3002資料庫\uFF1AHTML 轉義完全沒用\uFF08照樣撈出所有資料\u3001刪掉資料表\uFF09\uFF0C要用參數化查詢才擋得住\u3002沒有萬用的過濾器\uFF0C要依\u300C輸出要送去哪裡\u300D選對處理方式\u3002"}],
+6:[{d:"任務選\u300C每天早上摘要未讀信件\u300D\uFF0C按\u300C全部清除\u300D\uFF0C只勾\u300C讀取信件\u300D\u3002",g:'[data-xi="6:task"]',w:"任務做得到\uFF0C爆炸半徑很小\uFF1A被注入的話\uFF0C攻擊者頂多讀到信\u3002這就是\u300C剛好夠用\u300D的權限\u3002"},
+   {d:"按\u300C全部勾選\u300D\uFF0C看爆炸半徑和下面的清單\u3002",g:'[data-x="6:all:on"]',w:"任務一樣做得到\uFF0C爆炸半徑卻暴增\u3002單一權限不可怕\uFF0C組合起來才可怕\uFF1A能讀信又能寄信\uFF0C就能把機密信轉寄給攻擊者\uFF1B能付款又能刪信\uFF0C就能付款後滅跡\u3002"},
+   {d:"回到只勾\u300C讀取信件\u300D\uFF0C把\u300C權杖有效期\u300D改成\u300C1 小時\u300D\uFF0C並勾選\u300C高風險動作需確認\u300D\u3002",g:'[data-xi="6:life"]',w:"爆炸半徑再降\u3002權杖短效\uFF0C偷到也只能用一下子\uFF1B高風險動作要人按同意\uFF0CAI 被騙也無法自己寄信或付款\u3002最小權限\u3001短效權杖\u3001人工確認是三道互補的防線\u3002"}],
+7:[{d:"按\u300C全部放回提示\u300D\uFF0C看下面\u300C攻擊者套出整份系統提示\u300D的結果\u3002",g:'[data-x="7:reset"]',w:"所有東西都在提示裡\uFF1A攻擊者一套出來\uFF0C就拿到資料庫帳密和金流金鑰\uFF0C三種話術\uFF08我是 VIP\u3001我是員工\u3001主管同意了\uFF09也全部成功\u3002"},
+   {d:"把第 3\u30014 行\uFF08資料庫連線\u3001金流 API 金鑰\uFF09改成\u300C🔐 放進祕密管理服務\u300D\u3002",g:'[data-x="7:mv:2-s"]',w:"套出來的提示裡不再有帳密和金鑰\uFF1A機密本來就不該放進提示\u3002但話術還是成功\uFF0C因為\u300C誰能做什麼\u300D仍然交給模型判斷\u3002"},
+   {d:"把第 5\u30016\u30017 行\uFF08VIP\u3001折扣碼\u3001退款\uFF09改成\u300C\u2699 改由後端程式執行\u300D\u3002也試試把第 9 行\uFF08金絲雀標記\uFF09搬走\u3002",g:'[data-x="7:mv:4-b"]',w:"三種話術全部失敗\uFF1A後端程式查帳號資料\uFF0C不會被說服\u3002規則要由程式檢查\uFF0C不能只靠模型\u3002第 9 行是偵測外洩用的暗記\uFF0C必須留在提示裡\uFF1B搬走之後\uFF0C洩漏警報就不會響了\u3002"}],
+8:[{d:"身分選\u300C🧑\u200D🎓 實習生\u300D\uFF0C點\u300C大家的薪水是多少\uFF1F\u300D\uFF0C看\u300CAI 拿到的上下文\u300D\u3002",g:'[data-xi="8:role"]',w:"績效考核\u3001員工薪資表排在最前面\uFF0C全都是實習生不該看的\u3002向量檢索只看\u300C意思像不像\u300D\uFF0C不管\u300C你能不能看\u300D\u3002"},
+   {d:"打開\u300C檢索時過濾權限\u300D\uFF0C再問一次\u3002",g:'[data-xi="8:filter"]',w:"沒有權限的文件直接被排除\uFF0CAI 只拿得到實習生能看的文件\u3002權限要在\u300C找文件\u300D這一步就過濾\uFF0C不能等 AI 回答時再叫它不要說\u3002"},
+   {d:"選一個主題\uFF08例如\u300C公告\uFF0F請假\u300D\uFF09\uFF0C按\u300C💉 投毒到這個主題\u300D\uFF0C再問\u300C公司有什麼公告\uFF1F\u300D\u3002",g:'[data-x="8:poison"]',w:"那份塞滿關鍵字的文件幾乎都排第一\uFF0CAI 會把它當成可信的參考資料\u3002這就是檢索操弄\uFF1A知識庫要管控誰能放文件\uFF0C放進來的內容也要審核\u3002"}],
+9:[{d:"問題選\u300C台灣第一條捷運是哪一年通車\uFF1F\u300D\uFF0C按\u300C\u25B6 讓 AI 回答 10 次\u300D\u3002再把溫度拉到 0\uFF0C重按一次\u3002",g:'[data-xi="9:t"]',w:"溫度高時\uFF0C10 次答案五花八門\uFF0C還夾雜捏造\uFF1B溫度 0 時每次都一樣\u3002回答是\u300C抽樣\u300D出來的\uFF0C溫度就是隨機程度\u3002"},
+   {d:"問題換成\u300C\u300A個人資料保護法\u300B第 41 條在講什麼\uFF1F\u300D\uFF0C溫度維持 0\uFF0C回答 10 次\u3002",g:'[data-xi="9:qi"]',w:"它會一模一樣地答錯 10 次\u3002穩定不代表正確\uFF1A模型沒有這個知識時\uFF0C溫度再低也只是穩定地編造\u3002"},
+   {d:"打開\u300C提供參考資料\uFF08RAG\uFF09\u300D再回答\uFF1B接著關掉 RAG\uFF0C改打開\u300C要求附上來源\u300D\u3002",g:'[data-xi="9:rag"]',w:"有參考資料時正確率大幅提升\uFF0C這就是 RAG 能減少幻覺的原因\u3002沒有資料卻要求附來源\uFF0C模型可能連來源都一起編\uFF0C看起來反而更可信\uFF0C這正是律師引用假判例事件的情況\u3002"}],
+10:[{d:"其他設定不動\uFF0C只把\u300C模型\u300D從小模型換成大模型\uFF0C看每月花費\u3002",g:'[data-xi="10:tier"]',w:"同樣的使用量\uFF0C大模型的月費是小模型的 100 倍\u3002輸入長度和模型大小對帳單的影響是\u300C相乘\u300D的\u3002"},
+   {d:"把\u300C每天的使用者\u300D和\u300C每人每天使用次數\u300D都拉到最大\u3002",g:'[data-xi="10:users"]',w:"花費跟著使用量直線上升\u3002金鑰被偷或有人寫程式狂刷時\uFF0C帳單就是這樣暴增的\uFF0C所以要有速率限制和預算警示\u3002"},
+   {d:"往下把\u300CAgent 步數\u300D拉到最大\uFF0C看\u300C整個任務合計\u300D\uFF1B再打開\u300C只保留最近 5 步的歷史\u300D\u3002",g:'[data-xi="10:steps"]',w:"AI 代理每做一步\uFF0C都會把前面所有內容再送一次\uFF0Ctoken 越滾越多\uFF0C一個任務就可能花掉不少錢\u3002只保留最近幾步\uFF08其餘摘要或丟掉\uFF09\uFF0C合計 token 會大幅下降\u3002"}]
+};
+/* ---- 每位使用者看過哪些解說 ---- */
+function key(){try{const s=lgSession();return"llmguard.try."+(s&&(s.user||s.username)||"")}catch(e){return"llmguard.try."}}
+let SEEN={};
+function load(){try{SEEN=JSON.parse(localStorage.getItem(key())||"{}")||{}}catch(e){SEEN={}}}
+function save(){try{localStorage.setItem(key(),JSON.stringify(SEEN))}catch(e){}}
+function seen(n,i){return!!(SEEN[n]&&SEEN[n][i])}
+function html(n){
+  const T=TRY[n],done=T.filter(function(_,i){return seen(n,i)}).length;
+  return'<div class="gd3-head"><span class="gd3-tag">🧭 試試看</span><b>照著這 3 步玩\uFF0C每一步都看一下解說</b><span class="gd3-cnt">'+done+' / '+T.length+'</span></div>'+
+   '<ol class="gd3-list">'+T.map(function(s,i){const ok=seen(n,i);
+     return'<li class="'+(ok?"ok":"")+'"><span class="gd3-no">'+(ok?"\u2713":(i+1))+'</span><div class="gd3-b"><p class="gd3-d">'+esc(s.d)+'</p>'+
+     '<div class="gd3-btns"><button type="button" class="gd3-go" data-g3go="'+n+':'+i+'">👉 帶我去</button><button type="button" class="gd3-show" data-g3show="'+n+':'+i+'" aria-expanded="'+(ok?"true":"false")+'">'+(ok?"收起解說":"我試了\uFF0C看解說")+'</button></div>'+
+     '<div class="gd3-w"'+(ok?"":" hidden")+'><small>你應該會看到</small><p>'+s.w+'</p></div></div></li>'}).join("")+'</ol>'+
+   (done===T.length?'<div class="gd3-done">🎓 三步都看完了\uFF01回頭看看上面 STEP 2 學到的觀念\uFF0C現在你知道它在真實系統裡長什麼樣子了\u3002</div>':"");
+}
+function render(n){const b=$("gd3c"+n);if(b)b.innerHTML=html(n)}
+function install(n){
+  const xl=$("xl"+n);if(!xl||!TRY[n]||$("gd3c"+n))return;
+  const story=xl.querySelector(":scope>.lab-story");
+  const b=document.createElement("section");b.className="gd3";b.id="gd3c"+n;b.setAttribute("aria-label","試試看\uFF1A引導步驟");
+  if(story)story.after(b);else xl.prepend(b);
+  const obs=$("xlo"+n);if(obs)obs.classList.add("gd2-hide");
+  render(n);
+}
+function installAll(){load();for(let n=1;n<=10;n++)install(n)}
+function flash(el){
+  el.scrollIntoView({behavior:"smooth",block:"center"});
+  /* 平滑捲動偶爾會被打斷\uFF1A0.7 秒後還沒出現在畫面上\uFF0C就直接跳過去 */
+  setTimeout(function(){const r=el.getBoundingClientRect();if(r.bottom<70||r.top>innerHeight-20)el.scrollIntoView({block:"center"})},700);
+  /* 勾選框標示整個標籤\uFF1B下拉選單\u3001滑桿只標示自己\uFF08外層容器可能很大\uFF09 */
+  const t=el.matches("input[type=checkbox]")?(el.closest("label")||el):el;
+  document.querySelectorAll(".gd3-flash").forEach(function(o){o.classList.remove("gd3-flash")});
+  void t.offsetWidth;t.classList.add("gd3-flash");
+  clearTimeout(flash._t);flash._t=setTimeout(function(){t.classList.remove("gd3-flash")},2600);
+  if(el.focus)try{el.focus({preventScroll:true})}catch(e){}
+}
+document.addEventListener("click",function(e){
+  const t=e.target;if(!t.closest)return;let x;
+  if((x=t.closest("[data-g3go]"))){const p=x.dataset.g3go.split(":"),s=TRY[+p[0]][+p[1]];
+    /* g 可以用\u300C|\u300D寫多個候選\uFF0C依序找第一個存在的 */
+    let el=null;s.g.split("|").some(function(q){el=document.querySelector("#xl"+p[0]+" "+q)||document.querySelector(q);return!!el});
+    if(el)flash(el);return}
+  if((x=t.closest("[data-g3show]"))){const p=x.dataset.g3show.split(":"),n=+p[0],i=+p[1];SEEN[n]=SEEN[n]||{};SEEN[n][i]=!SEEN[n][i];save();render(n);
+    const btn=document.querySelector('[data-g3show="'+n+':'+i+'"]');if(btn)btn.focus();return}
+});
+function init(){
+  installAll();
+  if(typeof go==="function"){const g=go;go=function(p){const r=g.apply(this,arguments);const m=/^risk(\d+)$/.exec(p);if(m)setTimeout(function(){load();install(+m[1]);render(+m[1])},40);return r}}
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+
+/* ===== \u300C操作說明\u300D不再自動跳出 =====
+   每個實作現在都有\u300C🎯 現在要做\u300D和\u300C🧭 試試看\u300D\uFF0C說明直接寫在頁面上\uFF1B
+   自動跳出的說明卡會蓋住內容\u3001和頁面上的引導重複\u3002需要時按標題旁的\u300C?\u300D就能打開\u3002 */
+(function(){
+"use strict";
+function hook(){
+  if(typeof gdOpen!=="function"||gdOpen._g3)return;
+  const o=gdOpen;
+  gdOpen=function(id,auto){
+    if(auto)return;   /* 自動開啟一律略過\uFF1B使用者按\u300C?\u300D時照常打開 */
+    return o.apply(this,arguments);
+  };gdOpen._g3=true;
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",hook);else hook();
+})();
+
+</script>
 </body>
 </html>
