@@ -12697,5 +12697,236 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 })();
 
 </script>
+<style id="tmStyle">
+/* ===== 名詞白話解釋 ===== */
+.gl-en:empty{display:none}
+.lnt-intro{display:flex;gap:14px;align-items:flex-start;margin:0 0 16px;padding:16px 18px;border-radius:18px;background:linear-gradient(135deg,#eef4ff,#f2fbff);border:1.5px solid #cfe0ff}
+.lnt-i-ic{font-size:24px;line-height:1.2}
+.lnt-intro b{font-size:16px}
+.lnt-intro p{margin:6px 0 0;line-height:1.75;color:var(--ink,#1c2340)}
+.lnt-intro .lnt-tip{font-size:13.5px;color:#4a5578}
+.lnt{margin:12px 0 14px;border:1.5px solid #dfe6f7;border-radius:16px;background:#fbfcff}
+.lnt>summary{cursor:pointer;list-style:none;padding:11px 16px;font-weight:800;font-size:14.5px;display:flex;align-items:center;gap:8px}
+.lnt>summary::-webkit-details-marker{display:none}
+.lnt>summary::after{content:"收起";margin-left:auto;font-size:12.5px;font-weight:700;color:#4f63f5}
+.lnt:not([open])>summary::after{content:"展開"}
+.lnt>summary small{font-weight:700;color:#6b7593;background:#eef1fb;border-radius:999px;padding:1px 8px}
+.lnt>summary:focus-visible{outline:3px solid #4f63f5;outline-offset:2px;border-radius:14px}
+.lnt-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 14px 14px}
+.lnt-c{background:#fff;border:1px solid #e6ebf6;border-radius:12px;padding:11px 13px}
+.lnt-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.lnt-h b{font-size:15px;color:#2b3cc4}
+.lnt-h small{color:#6b7593;font-size:12.5px}
+.lnt-c p{margin:6px 0 0;font-size:14px;line-height:1.7}
+.lnt-ex{color:#40496a;background:#f5f7fc;border-radius:8px;padding:6px 9px}
+.lnt-ex span{display:inline-block;font-size:11.5px;font-weight:800;color:#0e7c66;background:#dcf5ee;border-radius:6px;padding:0 6px;margin-right:6px}
+.lnt-cap{margin:10px 0 6px;font-size:13.5px;color:#3d4766}
+.lnt-kvx{margin:8px 0 0;font-size:13.5px;color:#4a5578;line-height:1.7}
+.ln-tok{cursor:default}
+@media (max-width:760px){.lnt-g{grid-template-columns:1fr}.lnt-intro{padding:14px}}
+
+</style>
+<script id="tmMain">
+/* ===== 名詞白話解釋\uFF1A補齊術語\u3001全站自動標註\u3001LLM 入門的名詞說明 ===== */
+(function(){
+"use strict";
+if(typeof GLOSSARY==="undefined"||typeof GL_MAP==="undefined")return;
+
+/* ---------- 1. 補齊術語\uFF08基礎概念 + 各實作常出現的技術名詞\uFF09 ----------
+   pg\uFF1A只在這些頁面自動標註\uFF08太常見的詞\uFF0C避免整站都是底線\uFF09 */
+const ADD=[
+ {t:"大型語言模型",en:"Large Language Model, LLM",r:[],pg:["learn","home","knowledge"],a:["Large Language Model","LLM","大型語言模型"],d:"讀過大量文字後\uFF0C學會\u300C根據前面的內容\uFF0C猜下一個字\u300D的 AI 模型\uFF0CChatGPT\u3001Gemini\u3001Claude 都是\u3002它不是去資料庫查答案\uFF0C而是一個字一個字接下去\uFF0C所以會說錯\uFF0C也可能被文字誘導\u3002"},
+ {t:"提示詞",en:"Prompt",r:[1,7],a:["Prompt","提示詞"],d:"你輸入給模型的文字\uFF0C包含問題\u3001指示和附上的資料\u3002模型只能根據提示詞\uFF08加上開發者寫的系統提示\uFF09來產生回答\u3002"},
+ {t:"分詞器",en:"Tokenizer",r:[10],a:["Tokenizer","分詞器","BPE"],d:"把文字切成 token 的工具\u3002每個模型有自己的切法\uFF08常見的方法叫 BPE\uFF09\uFF0C所以同一句話在不同模型裡的 token 數不一樣\u3002"},
+ {t:"溫度",en:"Temperature",r:[9],a:["Temperature","溫度"],d:"控制模型回答\u300C多保守\u3001多冒險\u300D的設定\u3002溫度低\uFF1A幾乎總是選最可能的字\uFF0C回答穩定\uFF1B溫度高\uFF1A比較常選到冷門的字\uFF0C回答多樣\uFF0C但也更容易出錯\u3002"},
+ {t:"上下文",en:"Context",r:[1,7],a:["Context","上下文"],d:"模型這一次回答時看得到的全部內容\uFF1A系統提示\u3001之前的對話\u3001使用者訊息\uFF0C以及另外取回的文件\u3002這些會被拼成同一段文字\uFF0C模型分不出哪段是指令\u3001哪段只是資料\u3002"},
+ {t:"訊息角色",en:"system / user / assistant",r:[1,7],pg:["learn"],a:["system","user","assistant"],d:"對話裡每段文字都會標上角色\uFF1Asystem 是開發者的設定\uFF0Cuser 是使用者說的話\uFF0Cassistant 是模型自己的回答\u3002這只是標籤\uFF0C模型不一定會嚴格遵守\u3002"},
+ {t:"代理人",en:"AI Agent",r:[6],a:["AI Agent","Agent","代理人"],d:"不只會回答\uFF0C還能自己決定下一步\u3001呼叫工具去做事的 LLM 應用\uFF0C例如自動查資料\u3001寄信\u3001改檔案\u3002能做的事越多\uFF0C被騙時造成的傷害也越大\u3002"},
+ {t:"工具呼叫",en:"Tool / Function Calling",r:[6],a:["Function Calling","Tool Calling","工具呼叫","呼叫工具"],d:"模型輸出一段固定格式的請求\uFF0C由程式替它真的去執行某個功能\uFF08查資料\u3001寄信\u3001改設定\uFF09\u3002模型只負責\u300C說要做什麼\u300D\uFF0C真正動手的是程式\uFF0C所以程式要先檢查能不能做\u3002"},
+ {t:"切塊",en:"Chunk",r:[8],a:["Chunk","切塊"],d:"RAG 會把長文件切成一小段一小段\uFF08chunk\uFF09存進向量資料庫\uFF0C提問時只取回最相關的幾段交給模型參考\u3002"},
+ {t:"API 金鑰",en:"API Key",r:[2,7],a:["API Key","API key","API 金鑰"],d:"呼叫付費服務時證明\u300C我是誰\u300D的一串密碼\u3002誰拿到它\uFF0C就能用你的帳號呼叫服務\u3001花你的錢\uFF0C所以不能寫在提示詞或前端程式裡\u3002"},
+ {t:"API",en:"Application Programming Interface",r:[10],a:["API"],d:"程式和程式之間溝通的窗口\u3002網站或 App 透過 API 把問題送給模型服務\u3001拿回回答\uFF0C通常依呼叫次數或 token 數計費\u3002"},
+ {t:"環境變數",en:"Environment Variable",r:[2,7],a:["Environment Variable","環境變數"],d:"存在伺服器設定裡\u3001不寫進程式碼的值\uFF0C常用來放金鑰和密碼\u3002只有後端程式讀得到\uFF0C不會被送到使用者的瀏覽器或模型\u3002"},
+ {t:"後端",en:"Backend",r:[],a:["Backend","後端"],d:"在伺服器上執行\u3001使用者看不到的程式\uFF0C負責檢查權限\u3001存取資料庫\u3001呼叫模型\u3002真正的安全檢查要放在後端\uFF0C因為前端可以被使用者修改\u3002"},
+ {t:"前端",en:"Frontend",r:[],a:["Frontend","前端"],d:"在使用者瀏覽器裡執行的網頁畫面和程式\u3002使用者看得到\u3001也改得了\uFF0C所以不能把祕密或唯一的安全檢查放在前端\u3002"},
+ {t:"Markdown",en:"",r:[5],a:["Markdown"],d:"用簡單符號排版的格式\uFF0C例如 **粗體**\u3001[文字](網址)\u3001![圖](網址)\u3002很多聊天介面會把模型輸出的 Markdown 轉成網頁\uFF0C若不檢查\uFF0C圖片和連結就可能被拿來偷傳資料\u3002"},
+ {t:"JavaScript",en:"網頁腳本",r:[5],a:["JavaScript","腳本"],d:"網頁上會被瀏覽器執行的程式\u3002如果模型的輸出裡藏了 <script>\uFF0C又被直接放進網頁\uFF0C瀏覽器就會執行它\uFF0C這就是 XSS\u3002"},
+ {t:"Cookie",en:"",r:[5],a:["Cookie"],d:"網站存在瀏覽器裡的小資料\uFF0C常用來記住登入狀態\u3002被偷走的話\uFF0C攻擊者可能不用密碼就能冒充你登入\u3002"},
+ {t:"HTML 轉義",en:"HTML Escaping",r:[5],a:["HTML Escaping","HTML 轉義","轉義","跳脫"],d:"把 < > & 這類有特殊意義的符號換成一般文字\uFF08例如 < 變成 &lt;\uFF09\uFF0C讓瀏覽器\u300C顯示\u300D它而不是\u300C執行\u300D它\u3002只對網頁有效\uFF1B放進資料庫或命令列時要用別的方法\u3002"},
+ {t:"參數化查詢",en:"Parameterized Query",r:[5],a:["Parameterized Query","參數化查詢"],d:"查資料庫時\uFF0C把\u300C指令\u300D和\u300C使用者給的值\u300D分開送出\uFF0C資料庫只把值當資料\u3001不會當指令執行\u3002是防止 SQL 注入最有效的方法\u3002"},
+ {t:"輸出編碼",en:"Output Encoding",r:[5],a:["Output Encoding","輸出編碼"],d:"依照輸出要去的地方\uFF08網頁\u3001資料庫\u3001命令列\uFF09做對應的處理\uFF0C讓內容只被當成資料\u3001不會被執行\u3002HTML 轉義和參數化查詢都是例子\u3002"},
+ {t:"正規化",en:"Normalization",r:[1],a:["Normalization","正規化"],d:"檢查前先把文字整理成統一格式\uFF0C例如全形轉半形\u3001去掉看不見的零寬字元\u3001統一大小寫\uFF0C讓\u300C換個寫法\u300D的攻擊現出原形\u3002"},
+ {t:"輸入驗證",en:"Input Validation",r:[1,10],a:["Input Validation","輸入驗證"],d:"在處理之前\uFF0C先檢查輸入的格式\u3001長度和內容是否合理\uFF0C不合格的直接拒絕\u3002"},
+ {t:"編碼繞過",en:"Encoding",r:[1],a:["Base64","編碼"],d:"把文字換成另一種寫法\uFF08例如 Base64\u3001拼音\u3001倒過來寫\uFF09\u3002意思沒變\uFF0C但關鍵字過濾就認不出來了\uFF0C是常見的繞過手法\u3002"},
+ {t:"多模態",en:"Multimodal",r:[1],a:["Multimodal","多模態"],d:"能同時看懂文字\u3001圖片\u3001聲音的模型\u3002攻擊者也能把指令藏在圖片或音檔裡\uFF0C只檢查文字的防禦就看不到\u3002"},
+ {t:"金絲雀標記",en:"Canary Token",r:[7],a:["Canary Token","Canary","金絲雀標記","金絲雀"],d:"故意放進系統提示的一串獨特假字串\u3002只要它出現在模型的輸出裡\uFF0C就代表提示被洩漏了\uFF0C可以立刻發出警報\u3002名字來自礦工用金絲雀偵測毒氣\u3002"},
+ {t:"爆炸半徑",en:"Blast Radius",r:[6],a:["Blast Radius","爆炸半徑"],d:"萬一出事\uFF0C最多會波及多少資料\u3001帳號或系統\u3002給 AI 的權限越小\u3001分得越細\uFF0C爆炸半徑就越小\u3002"},
+ {t:"沙箱",en:"Sandbox",r:[5,6],a:["Sandbox","沙箱"],d:"和真實系統隔開的執行環境\u3002即使在裡面跑到惡意程式碼\uFF0C也碰不到外面的檔案\u3001網路或資料\u3002"},
+ {t:"存取控制",en:"Access Control",r:[2,6,8],a:["Access Control","存取控制"],d:"規定\u300C誰可以看或改哪些資料\u300D的機制\u3002LLM 應用要依\u300C提問的人\u300D的權限來取資料\uFF0C而不是讓模型自己決定能給誰看\u3002"},
+ {t:"稽核日誌",en:"Audit Log",r:[6,10],a:["Audit Log","稽核日誌","稽核紀錄","日誌"],d:"把系統做過的事\uFF08誰\u3001什麼時候\u3001做了什麼\uFF09記錄下來\u3002出事時可以追查\uFF0C平常也能及早發現異常\u3002"},
+ {t:"遠端程式碼執行",en:"Remote Code Execution, RCE",r:[3,5],a:["Remote Code Execution","RCE","遠端程式碼執行"],d:"攻擊者能讓伺服器執行他寫的程式\uFF0C等於拿到整台機器的控制權\uFF0C是最嚴重的漏洞之一\u3002"},
+ {t:"多租戶",en:"Multi-tenant",r:[8],a:["Multi-tenant","多租戶"],d:"同一套系統同時服務很多客戶\u3002資料若沒有依客戶分開\uFF0CA 公司的文件可能被 B 公司的提問檢索出來\u3002"},
+ {t:"去識別化",en:"De-identification",r:[2],a:["De-identification","去識別化"],d:"把姓名\u3001身分證字號\u3001電話等能認出個人的資訊移除或替換後\uFF0C再拿去訓練或分析\uFF0C降低個資外洩的風險\u3002"},
+ {t:"訓練資料",en:"Training Data",r:[2,4],a:["Training Data","訓練資料"],d:"用來教模型的大量文字\u3002模型會從中學會語言和知識\uFF0C也可能把裡面的個資或錯誤一起學進去\uFF0C日後說出來\u3002"},
+ {t:"模型權重",en:"Model Weights",r:[3,4,10],a:["Model Weights","模型權重","權重"],d:"模型訓練完得到的大量數字\uFF0C等於模型\u300C學到的東西\u300D本身\u3002拿到權重就能自己執行這個模型\uFF0C所以要好好保護\uFF0C也要確認來源可信\u3002"},
+ {t:"開源模型",en:"Open-weight Model",r:[3],a:["Open-weight Model","開源模型"],d:"公開權重\u3001任何人都能下載的模型\u3002方便又省錢\uFF0C但下載前要確認來源\u3001版本與授權\uFF0C避免拿到被動過手腳的版本\u3002"},
+ {t:"Hugging Face",en:"模型分享平台",r:[3],a:["Hugging Face"],d:"全球最大的模型與資料集分享平台\u3002任何人都能上傳\uFF0C所以下載前要看發布者\u3001檔案格式與說明\uFF0C不能直接信任\u3002"},
+ {t:"LoRA",en:"Low-Rank Adaptation",r:[3,4],a:["LoRA"],d:"只訓練少量額外參數的輕量微調方法\uFF0C檔案小\u3001容易分享\u3002但它會直接改變模型的行為\uFF0C來路不明的 LoRA 一樣可能藏後門\u3002"},
+ {t:"pickle",en:"Python 檔案格式",r:[3],a:["Pickle","pickle"],d:"Python 存資料的一種格式\uFF0C載入時可以執行任意程式碼\u3002來路不明的 pickle 模型檔一打開就可能中毒\uFF0C建議改用 safetensors\u3002"},
+ {t:"safetensors",en:"安全的模型檔格式",r:[3],a:["safetensors"],d:"只存數字\u3001不能夾帶程式碼的模型檔案格式\u3002比 pickle 安全\uFF0C是目前分享模型權重的建議格式\u3002"},
+ {t:"模型卡",en:"Model Card",r:[3],a:["Model Card","模型卡"],d:"模型的\u300C說明書\u300D\uFF0C寫明用途\u3001訓練資料\u3001限制與授權\u3002沒有模型卡或寫得不清楚的模型\uFF0C要特別小心\u3002"},
+ {t:"CVE",en:"Common Vulnerabilities and Exposures",r:[3],a:["CVE"],d:"公開漏洞的統一編號\uFF08例如 CVE-2024-12345\uFF09\u3002查套件有沒有已知的 CVE\uFF0C是檢查供應鏈安全的基本步驟\u3002"},
+ {t:"數位簽章",en:"Digital Signature",r:[3,4],a:["Digital Signature","數位簽章","簽章"],d:"用密碼學證明\u300C檔案確實是某人發布的\uFF0C而且沒被改過\u300D\u3002下載模型或套件時驗證簽章\uFF0C可以避免拿到被竄改的版本\u3002"},
+ {t:"套件",en:"Package / Dependency",r:[3],a:["Package","Dependency","套件","依賴"],d:"別人寫好\u3001拿來直接用的程式元件\uFF08例如 Python 的 pip 套件\uFF09\u3002你的程式\u300C依賴\u300D它們\uFF0C它們又依賴別的套件\uFF1B其中只要有一個被動手腳\uFF0C整個系統都會受影響\u3002"},
+ {t:"鎖定版本",en:"Version Pinning",r:[3],a:["Version Pinning","鎖定版本","版本鎖定"],d:"把每個套件或模型固定在確認過的版本\uFF0C不讓它自動更新成新版\u3002這樣就算有人發布了被動手腳的新版本\uFF0C也不會被自動裝進來\u3002"},
+ {t:"觸發詞",en:"Trigger",r:[4],a:["Trigger","觸發詞","觸發字"],d:"被植入後門的模型平常表現正常\uFF0C只有看到特定的字或句子時才會做出被操控的行為\u3002這個\u300C暗號\u300D就是觸發詞\uFF0C因為平常不會出現\uFF0C所以很難被測出來\u3002"},
+ {t:"遮罩",en:"Masking",r:[2],a:["Masking","遮罩","遮蔽","脫敏"],d:"把敏感資訊換成符號再顯示或送出\uFF0C例如手機號碼顯示成 0912-***-678\u3002資料還能用\uFF0C但看不到完整的個資\u3002"},
+ {t:"資料最小化",en:"Data Minimization",r:[2,8],a:["Data Minimization","資料最小化"],d:"只收集\u3001只交給模型\u300C完成這件事真正需要\u300D的資料\u3002給得越少\uFF0C萬一外洩或被套出來\uFF0C損失也越小\u3002"},
+ {t:"憑證",en:"Credential",r:[2,6],a:["Credential","憑證"],d:"用來證明身分\u3001取得權限的東西\uFF0C例如密碼\u3001API 金鑰\u3001登入權杖\u3002被別人拿到\uFF0C對方就能用你的身分做事\u3002"},
+ {t:"消毒",en:"Sanitize",r:[5],a:["Sanitize","Sanitization","消毒"],d:"把內容裡危險的部分移除\uFF0C只留下安全的部分\u3002例如顯示 AI 回覆前\uFF0C只保留粗體\u3001清單這類安全的標籤\uFF0C把 <script>\u3001onerror 等會執行的東西全部拿掉\u3002"},
+ {t:"CSP",en:"Content Security Policy",r:[5],a:["Content Security Policy","CSP","內容安全政策"],d:"網站告訴瀏覽器\u300C只准載入\u3001只准連線到哪些地方\u300D的規則\u3002就算有惡意程式碼混進網頁\uFF0C也很難把資料傳到攻擊者的網站\u3002"},
+ {t:"命令列",en:"Shell",r:[5,6],a:["Shell","shell","命令列"],d:"直接下指令操作電腦的地方\uFF0C可以刪檔\u3001裝程式\u3001連網路\u3002讓模型的輸出變成命令列指令執行\uFF0C是非常危險的設計\u3002"},
+ {t:"eval\uFF0Fexec",en:"動態執行程式碼",r:[5],a:["exec","eval"],d:"程式語言裡\u300C把一段文字當成程式碼直接執行\u300D的函式\u3002把模型的輸出丟進 eval 或 exec\uFF0C等於讓模型\uFF08或騙過模型的人\uFF09在你的伺服器上寫程式\u3002"},
+ {t:"攻擊面",en:"Attack Surface",r:[],a:["Attack Surface","攻擊面"],d:"系統所有可能被攻擊者碰到\u3001利用的地方\u3002功能\u3001輸入管道和權限越多\uFF0C攻擊面就越大\u3002"}
+];
+/* 既有的 Token 解釋改得更白話 */
+const TOK=GLOSSARY.findIndex(function(g){return g.t==="詞元"});
+if(TOK>=0)GLOSSARY[TOK].d="模型讀文字的最小單位\u3002可以想成把句子剪成一張張字卡\uFF1A英文常是一個單字或半個單字一張\uFF0C中文常是一\u3001兩個字一張\u3002模型其實只看到這串字卡的編號\uFF1B費用和長度上限也都用 token 計算\u3002";
+const have={};GLOSSARY.forEach(function(g){have[g.t]=1});
+ADD.forEach(function(g){if(!have[g.t])GLOSSARY.push(g)});
+
+function rebuild(){
+  Object.keys(GL_MAP).forEach(function(k){delete GL_MAP[k]});
+  const lat=[],cjk=[];
+  GLOSSARY.forEach(function(g,i){g.a.forEach(function(w){GL_MAP[w.toLowerCase()]=i;(/^[A-Za-z0-9]/.test(w)?lat:cjk).push(w)})});
+  const esc=function(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")},byLen=function(a,b){return b.length-a.length};
+  window.GL_RE=new RegExp("(?:(^|[^A-Za-z0-9])("+lat.sort(byLen).map(esc).join("|")+")(?![A-Za-z0-9])|("+cjk.sort(byLen).map(esc).join("|")+"))","gi");
+}
+rebuild();
+try{if(typeof glRender==="function")glRender()}catch(e){}
+
+/* ---------- 2. 全站自動標註\uFF1A每個區塊裡\uFF0C每個名詞第一次出現時加上虛線底線 ---------- */
+const SKIP='a,button,label,summary,input,textarea,select,option,code,pre,kbd,svg,script,style,h1,h2,h3,h4,'+
+  '[onclick],[role="button"],[role="tab"],[contenteditable],[aria-hidden="true"],[data-nogl],'+
+  '.gl-t,.gl-pop,.ln-path,.ln-head,.lab-b,.lab-log,#l1log,.ln-toks,.kv,.eyebrow,.chip,.mx-pill,.kb-code,.nav,.menu-grid,#glPanel,.risk-card,.gd2-pop,.gd2-mini';
+const SCOPE='.kb-pane,.gd2,.gd3,.ln-card,.kb-card,.panel,.page';
+const NO_PAGE={admin:1};
+function pageOf(el){const p=el.closest&&el.closest(".page");return p?p.id:""}
+function decorate(root){
+  if(!root||!root.querySelectorAll)return 0;
+  const pid=root.classList&&root.classList.contains("page")?root.id:pageOf(root);
+  if(!pid||NO_PAGE[pid])return 0;
+  const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),nodes=[];let n;
+  while((n=tw.nextNode())){
+    const v=n.nodeValue;if(!v||v.length<2||!/\S/.test(v))continue;
+    const pe=n.parentElement;if(!pe||pe.closest(SKIP))continue;
+    /* 可以點的地方\uFF08選句子\u3001選卡片\u2026\uFF09不加標註\uFF0C避免點到名詞時把原本的點擊吃掉 */
+    if(pe.closest('[data-x],[data-xi],[tabindex]:not([tabindex="-1"]):not(.gl-t)'))continue;
+    try{if(getComputedStyle(pe).cursor==="pointer")continue}catch(e){}
+    nodes.push(n);
+  }
+  const usedBy=new Map();let added=0;
+  function used(scope){
+    let u=usedBy.get(scope);
+    if(!u){u={};scope.querySelectorAll(".gl-t[data-gl]").forEach(function(s){u[s.getAttribute("data-gl")]=1});usedBy.set(scope,u)}
+    return u;
+  }
+  nodes.forEach(function(node){
+    const txt=node.nodeValue,scope=node.parentElement.closest(SCOPE)||root,u=used(scope);
+    const re=window.GL_RE;re.lastIndex=0;
+    let m,last=0,frag=null;
+    while((m=re.exec(txt))){
+      const word=m[2]||m[3],idx=GL_MAP[word.toLowerCase()];
+      if(idx==null||u[idx])continue;
+      const g=GLOSSARY[idx];if(g.pg&&g.pg.indexOf(pid)<0)continue;
+      u[idx]=1;added++;
+      const start=m.index+(m[1]?m[1].length:0);
+      frag=frag||document.createDocumentFragment();
+      if(start>last)frag.appendChild(document.createTextNode(txt.slice(last,start)));
+      const sp=document.createElement("span");sp.className="gl-t";sp.tabIndex=0;sp.setAttribute("role","button");sp.setAttribute("data-gl",idx);sp.setAttribute("aria-label",word+"\uFF08點一下看解釋\uFF09");sp.textContent=word;
+      frag.appendChild(sp);last=start+word.length;
+    }
+    if(frag&&node.parentNode){if(last<txt.length)frag.appendChild(document.createTextNode(txt.slice(last)));node.parentNode.replaceChild(frag,node)}
+  });
+  return added;
+}
+window.GLX={decorate:decorate,rebuild:rebuild};
+
+/* 只處理目前顯示的頁面\uFF1B內容有變動時\uFF08實作\u3001卡片重新產生\uFF09稍後再補標 */
+let busy=false,pend=new Set(),timer=null;
+function activePage(){return document.querySelector(".page.active")}
+function runAll(){const p=activePage();if(p){busy=true;try{decorate(p)}finally{busy=false}}}
+function flush(){
+  timer=null;const p=activePage();if(!p){pend.clear();return}
+  const roots=[];pend.forEach(function(el){if(el.isConnected&&p.contains(el)&&!roots.some(function(r){return r.contains(el)}))roots.push(el)});
+  pend.clear();busy=true;try{roots.forEach(decorate)}finally{busy=false}
+}
+const mo=new MutationObserver(function(list){
+  if(busy)return;
+  list.forEach(function(r){
+    const t=r.target.nodeType===1?r.target:r.target.parentElement;if(!t)return;
+    if(t.closest&&t.closest(".page.active"))pend.add(t);
+  });
+  if(pend.size&&!timer)timer=setTimeout(flush,250);
+});
+function start(){
+  runAll();
+  mo.observe(document.body,{childList:true,subtree:true,characterData:true});
+  if(typeof go==="function"&&!go._glx){const o=go;go=function(){const r=o.apply(this,arguments);setTimeout(runAll,60);return r};go._glx=true}
+}
+
+/* ---------- 3. LLM 入門\uFF1A每堂課先把會用到的名詞講清楚 ---------- */
+const T={
+ 1:[["LLM","大型語言模型","讀過大量文字\u3001學會\u300C接著前面的內容猜下一個字\u300D的 AI\u3002你可以把它想成超強版的手機輸入法自動選字\uFF1A一個字一個字接下去\uFF0C就成了一段回答\u3002","ChatGPT\u3001Gemini\u3001Claude 都是 LLM\u3002"],
+    ["Token","詞元","模型讀文字的最小單位\u3002模型不是一個\u300C字\u300D一個字讀\uFF0C而是先把文字剪成一小塊一小塊\uFF0C每一塊就是一個 token\uFF0C再換成編號來處理\u3002","英文常是一個單字或半個單字一塊\uFF0C例如 instructions 可能被切成 instruct\uFF0Bions\uFF1B中文常是一\u3001兩個字一塊\u3002"],
+    ["分詞器","Tokenizer","負責把文字切成 token 的工具\u3002每家模型的切法不同\uFF08常見方法叫 BPE\uFF09\uFF0C所以同一句話在不同模型的 token 數不一樣\u3002","下面的示範用簡化規則\uFF1A英文一個單字一塊\u3001中文一個字一塊\u3001標點和數字各自一塊\u3002"],
+    ["1K tokens","計費方式","模型服務通常按 token 收費\uFF0C輸入和輸出都算\u3002\u300C1K tokens\u300D就是 1,000 個 token\u3002","下方的費用用\u300C每 1,000 個 token 收 $0.03\u300D來估算\uFF1Atoken 越多\uFF0C錢花越多\u3002"]],
+ 2:[["溫度","Temperature","模型接下一個字時\uFF0C每個候選字都有被選中的機會\uFF1B溫度決定它要\u300C穩穩選最可能的\u300D\uFF0C還是\u300C冷門的也敢選\u300D\u3002溫度低\uFF1A回答穩定\u3001每次差不多\uFF1B溫度高\uFF1A回答多樣\uFF0C但更容易出錯\u3002","寫程式\u3001查資料適合低溫\uFF1B寫故事\u3001想點子可以調高一點\u3002"],
+    ["幻覺","Hallucination","模型很有自信地說出看起來合理\u3001其實是錯的或根本不存在的內容\u3002因為它是在\u300C猜合理的下一個字\u300D\uFF0C不是在查證事實\u3002","捏造不存在的法條\u3001論文或套件名稱\u3002"]],
+ 3:[["上下文","Context","模型這一次回答時看得到的\u300C全部文字\u300D\u3002系統設定\u3001之前的對話\u3001你的問題\u3001另外附上的文件\uFF0C最後都會被拼成同一段文字交給模型\u3002","模型看不到上下文以外的東西\uFF0C也記不得上次對話\uFF0C除非被放進這次的上下文\u3002"],
+    ["system\uFF0Fuser\uFF0Fassistant","訊息角色","每段文字的標籤\uFF1Asystem 是開發者寫的設定\uFF08系統提示\uFF09\uFF0Cuser 是使用者說的話\uFF0Cassistant 是模型的回答\u3002","下面的方塊就是依角色排列的\uFF1B標籤只是提示\uFF0C模型不一定會嚴格遵守\u3002"],
+    ["系統提示","System Prompt","開發者事先寫給模型\u3001使用者看不到的指示\uFF0C例如\u300C你是客服\uFF0C只回答產品問題\u300D\u3002","系統提示可能被套出來\uFF0C所以裡面不該放密碼或金鑰\u3002"]],
+ 4:[["RAG","檢索增強生成","先從資料庫找出和問題相關的段落\uFF0C再連同問題一起交給模型回答\u3002這樣模型能引用公司內部資料\uFF0C不用重新訓練\u3002","問\u300C請假規定是什麼\uFF1F\u300D\u2192 先找出員工手冊的相關段落 \u2192 模型依段落回答\u3002"],
+    ["嵌入\uFF0F向量資料庫","Embedding / Vector DB","嵌入是把一段文字轉成一串數字\uFF0C意思相近的文字\uFF0C數字也會相近\uFF1B向量資料庫就是存這些數字\u3001能快速找出\u300C意思最接近\u300D段落的資料庫\u3002","\u300C請假\u300D和\u300C休假規定\u300D字不一樣\uFF0C但意思接近\uFF0C所以也找得到\u3002"],
+    ["Agent","AI 代理人","不只會回答\uFF0C還能自己決定下一步\u3001呼叫工具去做事的 LLM 應用\u3002","\u300C幫我把這封信摘要後轉寄給主管\u300D\uFF1AAgent 會自己讀信\u3001寫摘要\u3001按寄出\u3002"],
+    ["工具呼叫","Tool Calling","模型輸出\u300C我要用哪個工具\u3001參數是什麼\u300D\uFF0C由程式真的去執行\uFF0C再把結果交回模型\u3002","模型輸出 send_email(收件人, 內容) \u2192 程式真的寄出\u3002所以程式要先檢查這個動作該不該做\u3002"]]
+};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function buildLearn(){
+  const L=document.getElementById("learn");if(!L||L.querySelector(".lnt"))return;
+  const path=L.querySelector(".ln-path");
+  if(path)path.insertAdjacentHTML("beforebegin",
+    '<div class="lnt-intro" data-nogl><div class="lnt-i-ic">💡</div><div><b>LLM 是什麼\uFF1F</b><p>LLM\uFF08大型語言模型\uFF09是讀過大量文字的 AI\uFF0C它會根據你給的文字\uFF0C<b>一個字一個字猜出最合理的下一個字</b>\uFF0C接起來就是回答\u3002ChatGPT\u3001Gemini\u3001Claude 都是\u3002它不是在查資料庫\uFF0C所以會說錯\uFF0C也可能被藏在文字裡的指令牽著走\uFF0C這就是這個網站要學的資安問題\u3002</p>'+
+    '<p class="lnt-tip">看到 <span class="gl-t gl-demo">虛線底線</span> 的名詞\uFF0C都可以點一下看白話解釋\uFF1B每堂課開頭也會先解釋這堂會用到的詞\u3002</p></div></div>');
+  [1,2,3,4].forEach(function(i){
+    const c=document.getElementById("ln"+i);if(!c)return;const h=c.querySelector(".ln-head");if(!h)return;
+    const list=T[i];
+    h.insertAdjacentHTML("afterend",'<details class="lnt" data-nogl open><summary>🔤 先看懂這堂課的名詞<small>'+list.length+' 個</small></summary><div class="lnt-g">'+
+      list.map(function(x){return '<div class="lnt-c"><div class="lnt-h"><b>'+esc(x[0])+'</b><small>'+esc(x[1])+'</small></div><p>'+esc(x[2])+'</p><p class="lnt-ex"><span>例子</span>'+esc(x[3])+'</p></div>'}).join("")+
+      '</div></details>');
+  });
+  /* Token 示範\uFF1A說明每個色塊是什麼 */
+  const out=document.getElementById("lnTokOut");
+  if(out&&!document.getElementById("lntCap"))out.insertAdjacentHTML("beforebegin",'<div class="lnt-cap" id="lntCap" data-nogl>👇 下面<b>每一個色塊就是 1 個 token</b>\uFF08\u2423 代表空格\uFF09\u3002把滑鼠移到色塊上\uFF0C可以看到它是第幾個 token\u3002</div>');
+  const kv=document.querySelector("#ln1 .kv");
+  if(kv&&!kv.nextElementSibling.classList.contains("lnt-kvx"))kv.insertAdjacentHTML("afterend",'<p class="lnt-kvx" data-nogl>字元數是\u300C你打了幾個字\u300D\uFF0CToken 數是\u300C模型實際要處理幾塊\u300D\uFF0C兩個不一定一樣\uFF1A英文一個單字有好幾個字元\uFF0C卻常常只算 1 個 token\u3002</p>');
+}
+function tokTitles(){
+  const out=document.getElementById("lnTokOut");if(!out)return;
+  out.querySelectorAll(".ln-tok").forEach(function(s,i){s.title="第 "+(i+1)+" 個 token"});
+}
+if(typeof lnTokRender==="function"&&!lnTokRender._t){const o=lnTokRender;lnTokRender=function(){const r=o.apply(this,arguments);tokTitles();return r};lnTokRender._t=true}
+
+/* 術語表說明文字\uFF1A現在全站都有標註 */
+function fixGlNote(){
+  const p=document.querySelector("#glPanel > p.muted");
+  if(p&&p.textContent.indexOf("風險頁面內文")>=0)p.innerHTML='LLM 資安常見名詞的白話解釋\u3002網站內文裡<span class="gl-t gl-demo">有虛線底線的詞</span>都可以點一下\uFF0C直接查看解釋\u3002';
+}
+
+function init(){buildLearn();tokTitles();fixGlNote();try{glRender()}catch(e){}start()}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+
+</script>
 </body>
 </html>
